@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тренажёр электромонтажа</title>
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <div id="app">
+    <header id="toolbar"><strong>⚡ Электромонтаж</strong></header>
+    <aside id="left">
+      <h2>Уровни</h2><div id="levels"></div>
+      <h2>Компоненты</h2><div id="palette"></div>
+    </aside>
+    <main id="stage"><svg id="field" xmlns="http://www.w3.org/2000/svg"></svg></main>
+    <aside id="right">
+      <h2>Инспектор</h2><div id="inspector"></div>
+      <h2>Результат</h2><div id="console"></div>
+    </aside>
+  </div>
+  <div id="boot-error" hidden></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

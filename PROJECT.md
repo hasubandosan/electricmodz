@@ -128,9 +128,10 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 ## 4. Карта модулей
 | файл | ответственность | статус | владелец |
 |---|---|---|---|
-| index.html | каркас страницы, 3 колонки | stub | — |
-| css/theme.css | тёмная тема, сетка | stub | — |
-| js/main.js | загрузка data/, подключение модулей | stub | — |
+| index.html | каркас страницы, 3 колонки | ready | T02 |
+| css/theme.css | тёмная тема, сетка | ready | T02 |
+| js/main.js | загрузка data/, подключение модулей | ready | T02 |
+| js/modules.js | реестр модулей (строка на модуль) | ready | T02 |
 | js/core/bus.js | EventBus | ready | T01 |
 | js/core/store.js | CircuitState store + миграции `v` | ready | T01 |
 | js/core/loader.js | fetch JSON-данных | ready | T01 |
@@ -165,7 +166,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | C02 | Контракт run(state, defs) (3.4, 3.6) | done | claude | PROJECT.md | C01 |
 | C03 | Контракт 3.7: формат Level, реестр модулей | done | claude | PROJECT.md | C02 |
 | T01 | EventBus, store, loader | done | claude | js/core/* | — |
-| T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
+| T02 | Каркас страницы и тема | done | claude | index.html, css/theme.css, js/main.js, js/modules.js | T01, T05 |
 | T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
 | T04 | issues.json (тексты ошибок) | done | claude | data/issues.json | — |
 | T05 | levels.json (3 уровня) | done | claude | data/levels.json, js/sim/levelcheck.js, tests/levels.test.mjs | T03, C03 |
@@ -223,3 +224,4 @@ v4 | 2026-12-17 | C03 | 3.7 формат Level; 3.1 реестр js/modules.js
 0.0 | 2026-12-17 | claude | T07 | движок run(state, defs), правила, 11 тестов
 0.0 | 2026-12-17 | claude | C03 | контракт: формат уровня и реестр модулей
 0.0 | 2026-12-17 | claude | T05 | 3 уровня, levelcheck.js, тест уровней
+0.0 | 2026-12-17 | claude | T02 | каркас страницы, тёмная тема, main.js, modules.js
