@@ -25,7 +25,7 @@
    "switchx",
    "splice",
    "din"
-  ],
+  , "bar_n", "bar_pe"],
   "start": {
    "components": [],
    "wires": []

@@ -1203,5 +1203,7 @@
     16
    ]
   }
- }
+ },
+ {"id": "bar_n", "label": "Шина N (нулевая)", "short": "Шина N", "role": "box", "size": [104, 26], "terminals": [{"id": "1", "dx": 12, "dy": 13}, {"id": "2", "dx": 28, "dy": 13}, {"id": "3", "dx": 44, "dy": 13}, {"id": "4", "dx": 60, "dy": 13}, {"id": "5", "dx": 76, "dy": 13}, {"id": "6", "dx": 92, "dy": 13}], "behavior": {"kind": "bus"}, "props": {}},
+ {"id": "bar_pe", "label": "Шина PE (земля)", "short": "Шина PE", "role": "box", "size": [104, 26], "terminals": [{"id": "1", "dx": 12, "dy": 13}, {"id": "2", "dx": 28, "dy": 13}, {"id": "3", "dx": 44, "dy": 13}, {"id": "4", "dx": 60, "dy": 13}, {"id": "5", "dx": 76, "dy": 13}, {"id": "6", "dx": 92, "dy": 13}], "behavior": {"kind": "bus"}, "props": {}}
 ]
