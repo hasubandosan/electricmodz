@@ -12,6 +12,7 @@ export default {
     // Невыполненные условия уровня, о которых не скажут сами issues.
     const need = (level, reason) => {
       const [kind, arg] = reason.split(':');
+      if (kind === 'CABLE') return 'Проложите линию кабелем: одиночные жилы на этом уровне не засчитываются.';
       if (kind === 'SECTION') return `Сечение всех проводов должно быть не меньше ${level.pass.minSection} мм².`;
       if (kind === 'MISSING') return `Нужный результат не получен: ${data.issues[arg].title}.`;
       if (kind !== 'PROP') return null;

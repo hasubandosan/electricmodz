@@ -28,6 +28,10 @@ for (const l of levels) {
   (l.solution.edit || []).forEach((e) => { s.wires.find((w) => w.id === e.wire).section = e.section; });
   (l.pass.props || []).forEach((p) => { s.components.find((c) => c.id === p.ref).props[p.prop] = p.eq; }); // номиналы из условий
   (l.solution.add || []).forEach((w, i) => s.wires.push({ id: `s${i}`, from: end(w.a), to: end(w.b), color: w.color, section: w.section }));
+  if (l.pass.cableOnly) { // одиночными жилами не засчитывается, кабелем — да
+    assert.deepEqual(check(l, s, run(s, defs)).reasons, ['CABLE'], l.id);
+    s.wires.forEach((w) => { w.cable = 'k'; });
+  }
   assert.deepEqual(check(l, s, run(s, defs)).reasons, [], l.id);
   console.log('ok  ', l.id, l.title);
 }
