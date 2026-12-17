@@ -5,7 +5,7 @@ import { run } from '../js/sim/engine.js';
 import { check } from '../js/sim/levelcheck.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
-const defs = load('components'), levels = [...load('levels'), ...load('levels_panel')], texts = load('issues');
+const defs = load('components'), levels = [...load('levels'), ...load('levels_panel'), ...load('levels_3ph')], texts = load('issues');
 const ids = new Set(defs.map((d) => d.id));
 const end = (s) => { const [c, t] = s.split('.'); return { c, t }; };
 const base = (l) => structuredClone({ v: 1, levelId: l.id, simulating: true, ...l.start });

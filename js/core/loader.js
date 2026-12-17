@@ -10,6 +10,7 @@ async function fetchJson(name, base) {
 export async function loadData(base = 'data/') {
   const parts = await Promise.all(NAMES.map((n) => fetchJson(n, base)));
   const data = Object.fromEntries(NAMES.map((n, i) => [n, parts[i]]));
-  data.levels = [...data.levels, ...await fetchJson('levels_panel', base)]; // щиток (E05)
+  data.levels = [...data.levels, ...await fetchJson('levels_panel', base),
+    ...await fetchJson('levels_3ph', base)]; // щиток (E05), кабель и 3 фазы (E08)
   return data;
 }
