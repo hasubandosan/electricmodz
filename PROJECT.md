@@ -117,8 +117,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/core/bus.js | EventBus | ready | T01 |
 | js/core/store.js | CircuitState store + миграции `v` | ready | T01 |
 | js/core/loader.js | fetch JSON-данных | ready | T01 |
-| js/sim/graph.js | union-find, узлы | stub | — |
-| js/sim/labels.js | распространение меток L/N/PE | stub | — |
+| js/sim/graph.js | union-find, узлы | ready | T06 |
+| js/sim/labels.js | распространение меток L/N/PE | ready | T06 |
 | js/sim/rules.js | правила issues | stub | — |
 | js/sim/engine.js | `run(state) -> report` | stub | — |
 | js/ui/canvas.js | SVG-поле, зум и панорама | stub | — |
@@ -144,7 +144,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
 | T04 | issues.json (тексты ошибок) | done | claude | data/issues.json | — |
 | T05 | levels.json (3 уровня) | todo | — | data/levels.json | T03 |
-| T06 | graph.js + labels.js | todo | — | js/sim/graph.js, js/sim/labels.js | T01 |
+| T06 | graph.js + labels.js | done | claude | js/sim/graph.js, js/sim/labels.js | T01 |
 | T07 | rules.js + engine.js | todo | — | js/sim/rules.js, js/sim/engine.js | T06, C02 |
 | T08 | SVG-канвас, зум, панорама | todo | — | js/ui/canvas.js | T02 |
 | T09 | Отрисовка компонентов и проводов | todo | — | js/ui/render.js | T08, T03 |
@@ -193,3 +193,4 @@ v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (
 0.0 | 2026-12-17 | claude | T03 | 7 компонентов MVP в data/components.json
 0.0 | 2026-12-17 | claude | T04 | 8 кодов issues с текстами
 0.0 | 2026-12-17 | claude | C02 | контракт движка: run(state, defs)
+0.0 | 2026-12-17 | claude | T06 | граф клемм, BFS, метки L/N/PE (state/wiring/direct)
