@@ -95,10 +95,11 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `level:load` | `{levelId}` | панель уровней |
 | `level:loaded` | `{level}` | level-runner |
 | `palette:pick` | `{type}` | палитра |
-| `canvas:place` | `{type, x, y}` | канвас |
+| `canvas:click` | `{x, y}` | канвас |
+| `canvas:place` | `{type, x, y}` | place |
 | `wire:created` | `{from, to}` | инструмент провода |
 | `wire:remove` | `{id}` | канвас |
-| `component:select` | `{id}` | канвас |
+| `component:select` | `{id \| null}` | render, канвас |
 | `component:toggle` | `{id}` | канвас (в симуляции) |
 | `sim:run` | `{}` | кнопка «Проверить» |
 | `sim:report` | `{report}` | sim-runner |
@@ -131,6 +132,15 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - `require`: коды issues, которые обязаны быть. `strict`: других кодов быть не должно.
 - `props`, `minSection`: доп. условия. `reasons`: `MISSING:<код>`, `UNEXPECTED:<код>`, `PROP:<ref>.<prop>`, `SECTION`.
 - `solution` нужен тестам и подсказке «показать ответ».
+
+### 3.8 SVG-слой (контракт для UI-модулей)
+- canvas создаёт в `#field`: `g#viewport` (transform: зум/панорама) со слоями `g#layer-wires`, `g#layer-comps`, `g#layer-overlay`. Мировые координаты = координаты внутри `#viewport`.
+- Клик по пустому месту без сдвига: `canvas:click {x, y}` (мировые) и `component:select {id: null}`.
+- `palette:pick {type|null}` включает размещение: следующий `canvas:click` создаёт компонент (с `defaults`), шлёт `canvas:place` и сбрасывает выбор.
+- render перерисовывает `layer-wires` и `layer-comps` при `state:changed`; `sim:report {report}` подсвечивает (`report: null` снимает).
+- DOM: `g.comp[data-id]` (+ классы роли и `selected bad on trip`); `circle.term[data-c][data-t][data-x][data-y]` (x, y = мировые координаты клеммы); `path.wire[data-id]`; `path.hit[data-id]` (невидимая область клика провода).
+- Хелперы `js/ui/svg.js` (не модуль): `el(tag, attrs, parent)`, `termPos(comp, def, tid) -> {x, y, ux, uy}`, `wirePath(a, b)`.
+- Для отладки `window.__ctx` = ctx.
 
 ## 4. Карта модулей
 | файл | ответственность | статус | владелец |
@@ -174,6 +184,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | C02 | Контракт run(state, defs) (3.4, 3.6) | done | claude | PROJECT.md | C01 |
 | C03 | Контракт 3.7: формат Level, реестр модулей | done | claude | PROJECT.md | C02 |
 | C04 | Контракт v5: кабель, 2/3 фазы, ratedV, WRONG_VOLTAGE | done | claude | PROJECT.md | C03 |
+| C05 | Контракт 3.8: SVG-слой и DOM | done | claude | PROJECT.md | C04 |
 | T01 | EventBus, store, loader | done | claude | js/core/* | — |
 | T02 | Каркас страницы и тема | done | claude | index.html, css/theme.css, js/main.js, js/modules.js | T01, T05 |
 | T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
@@ -181,8 +192,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T05 | levels.json (3 уровня) | done | claude | data/levels.json, js/sim/levelcheck.js, tests/levels.test.mjs | T03, C03 |
 | T06 | graph.js + labels.js | done | claude | js/sim/graph.js, js/sim/labels.js | T01 |
 | T07 | rules.js + engine.js | done | claude | js/sim/{rules,rules_breaker,rules_pe,severity,loads,engine}.js, tests/engine.test.mjs | T06, C02 |
-| T08 | SVG-канвас, зум, панорама | todo | — | js/ui/canvas.js | T02 |
-| T09 | Отрисовка компонентов и проводов | todo | — | js/ui/render.js | T08, T03 |
+| T08 | SVG-канвас, зум, панорама | todo | — | js/ui/canvas.js, js/ui/place.js, js/ui/svg.js, js/modules.js, js/main.js | T02, C05 |
+| T09 | Отрисовка компонентов и проводов | todo | — | js/ui/render.js, js/ui/render_comp.js, css/scene.css, index.html, js/modules.js | T08, T03 |
 | T10 | Инструмент провода, удаление (клик/ПКМ) | todo | — | js/ui/wiring.js | T09 |
 | T11 | Палитра компонентов | todo | — | js/ui/palette.js | T03, T08 |
 | T12 | Панель уровней | todo | — | js/ui/levels.js | T05, T02 |
@@ -223,6 +234,7 @@ v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, optio
 v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (только label)
 v4 | 2026-12-17 | C03 | 3.7 формат Level; 3.1 реестр js/modules.js
 v5 | 2026-12-17 | C04 | 3.2 wires cable/core; 3.3 source-метки, ratedV, pairs; 3.4 voltageV, WRONG_VOLTAGE; 3.6 обобщение меток
+v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas:click, palette:pick
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -240,3 +252,4 @@ v5 | 2026-12-17 | C04 | 3.2 wires cable/core; 3.3 source-метки, ratedV, pai
 0.0 | 2026-12-17 | claude | T02 | каркас страницы, тёмная тема, main.js, modules.js
 0.0 | 2026-12-17 | claude | C04 | контракт v5: кабель, 2/3 фазы, ratedV, WRONG_VOLTAGE; задачи E06-E08
 0.0 | 2026-12-17 | claude | E07 | метки источника, 2/3 фазы, WRONG_VOLTAGE, 3P-автомат, 5 компонентов
+0.0 | 2026-12-17 | claude | C05 | контракт 3.8: SVG-слой
