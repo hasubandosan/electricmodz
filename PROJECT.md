@@ -56,6 +56,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - Цвета: `brown|red|black` (L), `blue` (N), `yellowgreen` (PE), `white|orange` (коммутируемая L).
 - Сечение: 1.5 / 2.5 / 4 / 6 мм², медь.
 
+Расширение проводов v5 (необязательные поля, движок их игнорирует): `cable` (id многожильного кабеля) и `core` (жила: `L|N|PE|L1|L2|L3`). Кабель = пучок жил с общим сечением; ответвление делается в распредкоробке.
+
 ### 3.3 Описание компонента (`data/components.json`)
 ```json
 { "id": "switch1", "label": "Выключатель",
@@ -64,6 +66,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
   "props": {} }
 ```
 `behavior.kind`: `source` | `contact` (замыкает пары при `state.closed`) | `bus` (все клеммы накоротко: коробка) | `load` (между парами нагрузка, `powerW`) | `earth` (клемма PE, корпус).
+Расширения v5: у `source` метки = id его клемм (`L,N,PE` или `L1,L2,L3,N,PE`); у `load` несколько `pairs` = несколько ветвей (мощность делится поровну), `ratedV` (по умолчанию 230).
 Расширения v2 (необязательные поля, обратно совместимы): `role` (`switch|breaker|lamp|socket|source|box`), `size` [w,h], `earth` (id клеммы PE у `load`), `groups` (у `bus`: массивы клемм, по умолчанию все клеммы = одна группа), `defaults` {props,state}, `options` (допустимые значения props для инспектора).
 
 ### 3.4 report (результат `SimulationEngine.run(state, defs) -> report`, defs = data/components.json)
@@ -82,6 +85,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 Тексты по `code` лежат в `data/issues.json` (`title`, `explain`, `fix`).
 
 Коды `issues`: `SHORT_CIRCUIT`, `OPEN_CIRCUIT`, `SWITCH_ON_NEUTRAL`, `BREAKER_CABLE_MISMATCH`, `NO_EARTH`, `PE_MIXED`, `LAMP_OK`, `OVERLOAD`.
+
+Расширение report v5: `loads[].voltageV` (напряжение на нагрузке по схеме), `loads[].currentA` = ток фазы (максимум по ветвям); новый код `WRONG_VOLTAGE` (напряжение не равно `ratedV`).
 
 ### 3.5 События EventBus
 | событие | payload | кто шлёт |
@@ -108,6 +113,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 6. **Кабель и автомат:** для каждого провода на пути тока: макс. номинал автомата по сечению (1.5→10 А, 2.5→16, 4→25, 6→32). Если `rating` выше → `BREAKER_CABLE_MISMATCH`. Ток нагрузки выше номинала → `OVERLOAD`.
 7. **PE:** клемма PE розетки без метки PE → `NO_EARTH`; метки L/N на PE-узле → `PE_MIXED`.
 8. Результат собирается в `report` (3.4). Без DOM, без побочных эффектов, без `Date`/`Math.random`.
+
+Обобщение v5: метки = id клемм источников. КЗ = узел, достижимый из двух разных меток (кроме PE). Напряжение между метками: нулевой и фаза = 230 В, две фазы = 400 В. Ток ветви `I = (P / число ветвей) / ratedV`. Автомат проверяется по каждому полюсу отдельно.
 
 ### 3.7 Level (`data/levels.json` — массив)
 ```json
@@ -165,6 +172,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | C01 | Расширение контракта 3.3 (role, size, earth, groups, defaults, options) | done | claude | PROJECT.md | — |
 | C02 | Контракт run(state, defs) (3.4, 3.6) | done | claude | PROJECT.md | C01 |
 | C03 | Контракт 3.7: формат Level, реестр модулей | done | claude | PROJECT.md | C02 |
+| C04 | Контракт v5: кабель, 2/3 фазы, ratedV, WRONG_VOLTAGE | done | claude | PROJECT.md | C03 |
 | T01 | EventBus, store, loader | done | claude | js/core/* | — |
 | T02 | Каркас страницы и тема | done | claude | index.html, css/theme.css, js/main.js, js/modules.js | T01, T05 |
 | T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
@@ -186,9 +194,12 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | E03 | Проходные и перекрёстные выключатели | todo | — | js/sim/behaviors/* | T07 |
 | E04 | DIN-рейка щитка | todo | — | js/ui/din.js | T09 |
 | E05 | Уровни щитка (квартирный щит) | todo | — | data/levels_panel.json | E01, E04 |
+| E06 | Многожильный кабель в интерфейсе (жилы L/N/PE, ответвление в коробке) | todo | — | js/ui/cable.js | C04, T10 |
+| E07 | Движок: метки источника, 2/3 фазы, 3P-автомат, WRONG_VOLTAGE | todo | — | js/sim/*, data/components.json, data/issues.json, tests/phases.test.mjs | C04, T07 |
+| E08 | Уровни: кабель и трёхфазное подключение | todo | — | data/levels_3ph.json | E06, E07 |
 
 ## 6. Ограничения и известные баги
-- Только однофазная сеть, медь, 230 В, постоянные значения мощности.
+- Медь, постоянные значения мощности; нагрузки симметричны, перекос фаз и ток в N не считаются; 4P-автомата нет.
 - Нет учёта длины кабеля и падения напряжения.
 - Срабатывание автомата упрощено (по номиналу и B/C, без времятоковой кривой).
 - Нет УЗО, дифавтоматов, реле напряжения, проходных выключателей (см. E01–E05).
@@ -210,6 +221,7 @@ v1 | 2026-12-17 | init | первичные контракты 3.1–3.6
 v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, options (необязательные)
 v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (только label)
 v4 | 2026-12-17 | C03 | 3.7 формат Level; 3.1 реестр js/modules.js
+v5 | 2026-12-17 | C04 | 3.2 wires cable/core; 3.3 source-метки, ratedV, pairs; 3.4 voltageV, WRONG_VOLTAGE; 3.6 обобщение меток
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -225,3 +237,4 @@ v4 | 2026-12-17 | C03 | 3.7 формат Level; 3.1 реестр js/modules.js
 0.0 | 2026-12-17 | claude | C03 | контракт: формат уровня и реестр модулей
 0.0 | 2026-12-17 | claude | T05 | 3 уровня, levelcheck.js, тест уровней
 0.0 | 2026-12-17 | claude | T02 | каркас страницы, тёмная тема, main.js, modules.js
+0.0 | 2026-12-17 | claude | C04 | контракт v5: кабель, 2/3 фазы, ratedV, WRONG_VOLTAGE; задачи E06-E08
