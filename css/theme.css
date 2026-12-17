@@ -25,3 +25,5 @@ button.primary { background: var(--accent); color: #04121c; border-color: var(--
 #palette, #levels { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .item { text-align: left; }
 .item.active { border-color: var(--accent); background: #173247; }
+.goal { margin: 4px 0; }
+.hint { color: var(--dim); font-size: 13px; }

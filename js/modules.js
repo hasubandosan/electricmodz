@@ -10,7 +10,7 @@ export default [
 
   'ui/palette',          // T11
 
-  // 'ui/levels',        // T12
+  'ui/levels',           // T12
 
   // 'ui/inspector',     // T13
 

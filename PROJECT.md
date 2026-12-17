@@ -170,7 +170,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | css/scene.css | стили схемы | ready | T09 |
 | js/ui/wiring.js | инструмент провода, удаление | ready | T10 |
 | js/ui/palette.js | левая панель компонентов | ready | T11 |
-| js/ui/levels.js | список уровней, цели | stub | — |
+| js/ui/levels.js | список уровней, цели | ready | T12 |
 | js/ui/inspector.js | правая панель свойств | stub | — |
 | js/ui/console.js | консоль отчёта, подсветка | stub | — |
 | js/ui/toolbar.js | сброс, «Проверить», режим симуляции | stub | — |
@@ -200,7 +200,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T09 | Отрисовка компонентов и проводов | done | claude | js/ui/render.js, js/ui/render_comp.js, css/scene.css, index.html, js/modules.js | T08, T03 |
 | T10 | Инструмент провода, удаление (клик/ПКМ) | done | claude | js/ui/wiring.js, js/modules.js, css/scene.css | T09 |
 | T11 | Палитра компонентов | done | claude | js/ui/palette.js, js/modules.js, css/theme.css | T03, T08 |
-| T12 | Панель уровней | todo | — | js/ui/levels.js | T05, T02 |
+| T12 | Панель уровней | done | claude | js/ui/levels.js, js/modules.js, css/theme.css | T05, T02 |
 | T13 | Инспектор (номинал, сечение, цвет) | todo | — | js/ui/inspector.js | T09 |
 | T14 | Консоль отчёта и подсветка | todo | — | js/ui/console.js | T07, T04 |
 | T15 | Тулбар и simrun | todo | — | js/ui/toolbar.js, js/ui/simrun.js | T07 |
@@ -261,3 +261,4 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 0.0 | 2026-12-17 | claude | T09 | render: компоненты, клеммы, провода, подсветка по report
 0.0 | 2026-12-17 | claude | T10 | провод по двум клеммам, превью, ПКМ удаляет провод/компонент, Esc отменяет
 0.0 | 2026-12-17 | claude | T11 | палитра по level.palette, выбор и отмена
+0.0 | 2026-12-17 | claude | T12 | список уровней, цель и подсказка, загрузка старта; сам обрабатывает level:load и reset
