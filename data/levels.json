@@ -641,5 +641,274 @@
     }
    ]
   }
+ },
+ {
+  "id": "lvl6",
+  "title": "Свет из двух мест",
+  "goal": "Управляйте одной лампой двумя проходными выключателями.",
+  "hint": "Фаза идёт на общую клемму c первого выключателя. Клеммы a и b двух выключателей соедините между собой. С клеммы c второго на лампу, ноль напрямую.",
+  "palette": [
+   "switch2w",
+   "lamp",
+   "jbox"
+  ],
+  "start": {
+   "components": [
+    {
+     "id": "s",
+     "type": "source",
+     "x": 40,
+     "y": 120,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "b",
+     "type": "breaker1p",
+     "x": 200,
+     "y": 100,
+     "props": {
+      "rating": 10,
+      "curve": "B",
+      "poles": 1
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "p1",
+     "type": "switch2w",
+     "x": 340,
+     "y": 60,
+     "props": {},
+     "state": {
+      "closed": false
+     }
+    },
+    {
+     "id": "p2",
+     "type": "switch2w",
+     "x": 500,
+     "y": 60,
+     "props": {},
+     "state": {
+      "closed": false
+     }
+    },
+    {
+     "id": "lm",
+     "type": "lamp",
+     "x": 660,
+     "y": 120,
+     "props": {
+      "powerW": 100
+     },
+     "state": {}
+    }
+   ],
+   "wires": [
+    {
+     "id": "w1",
+     "from": {
+      "c": "s",
+      "t": "L"
+     },
+     "to": {
+      "c": "b",
+      "t": "in"
+     },
+     "color": "brown",
+     "section": 1.5
+    }
+   ]
+  },
+  "pass": {
+   "require": [
+    "LAMP_OK",
+    "TWO_WAY_OK"
+   ],
+   "strict": true
+  },
+  "solution": {
+   "add": [
+    {
+     "a": "b.out",
+     "b": "p1.c",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "p1.a",
+     "b": "p2.a",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "p1.b",
+     "b": "p2.b",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "p2.c",
+     "b": "lm.a",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "s.N",
+     "b": "lm.b",
+     "color": "blue",
+     "section": 1.5
+    }
+   ]
+  }
+ },
+ {
+  "id": "lvl7",
+  "title": "Свет из трёх мест",
+  "goal": "Добавьте между двумя проходными перекрёстный выключатель.",
+  "hint": "Перекрёстный ставится в разрыв двух проводов между проходными: два на входы in1 и in2, два с выходов out1 и out2.",
+  "palette": [
+   "switch2w",
+   "switchx",
+   "lamp",
+   "jbox"
+  ],
+  "start": {
+   "components": [
+    {
+     "id": "s",
+     "type": "source",
+     "x": 40,
+     "y": 120,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "b",
+     "type": "breaker1p",
+     "x": 200,
+     "y": 100,
+     "props": {
+      "rating": 10,
+      "curve": "B",
+      "poles": 1
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "p1",
+     "type": "switch2w",
+     "x": 312,
+     "y": 40,
+     "props": {},
+     "state": {
+      "closed": false
+     }
+    },
+    {
+     "id": "x",
+     "type": "switchx",
+     "x": 432,
+     "y": 40,
+     "props": {},
+     "state": {
+      "closed": false
+     }
+    },
+    {
+     "id": "p2",
+     "type": "switch2w",
+     "x": 576,
+     "y": 40,
+     "props": {},
+     "state": {
+      "closed": false
+     }
+    },
+    {
+     "id": "lm",
+     "type": "lamp",
+     "x": 648,
+     "y": 192,
+     "props": {
+      "powerW": 100
+     },
+     "state": {}
+    }
+   ],
+   "wires": [
+    {
+     "id": "w1",
+     "from": {
+      "c": "s",
+      "t": "L"
+     },
+     "to": {
+      "c": "b",
+      "t": "in"
+     },
+     "color": "brown",
+     "section": 1.5
+    }
+   ]
+  },
+  "pass": {
+   "require": [
+    "LAMP_OK",
+    "THREE_WAY_OK"
+   ],
+   "strict": true
+  },
+  "solution": {
+   "add": [
+    {
+     "a": "b.out",
+     "b": "p1.c",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "p1.a",
+     "b": "x.in1",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "p1.b",
+     "b": "x.in2",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "x.out1",
+     "b": "p2.a",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "x.out2",
+     "b": "p2.b",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "p2.c",
+     "b": "lm.a",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "s.N",
+     "b": "lm.b",
+     "color": "blue",
+     "section": 1.5
+    }
+   ]
+  }
  }
 ]

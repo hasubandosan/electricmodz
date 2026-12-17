@@ -12,9 +12,9 @@ export function drawComp(layer, c, def, flags) {
     el('text', { class: klass, x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle' }, g).textContent = s;
   };
   const box = def.role === 'box';
-  text('label', w / 2, box ? -9 : h / 2 - 7, def.role === 'breaker' ? `${def.rcd ? 'Д ' : ''}${P.rating}A ${P.curve}` : NAME[def.role] ?? def.label);
+  text('label', w / 2, box ? -9 : h / 2 - 7, def.role === 'breaker' ? `${def.rcd ? 'Д ' : ''}${P.rating}A ${P.curve}` : def.short ?? NAME[def.role] ?? def.label);
   const closed = c.state?.closed ?? def.defaults?.state?.closed;
-  if (closed !== undefined) text(`state ${closed ? 'closed' : 'open'}`, w / 2, h / 2 + 8, flags.trip ? 'СРАБОТАЛ' : closed ? 'вкл' : 'выкл');
+  if (closed !== undefined) text(`state ${closed ? 'closed' : 'open'}`, w / 2, h / 2 + 8, flags.trip ? 'СРАБОТАЛ' : def.behavior.kind === 'changeover' ? `поз. ${closed ? 2 : 1}` : closed ? 'вкл' : 'выкл');
   else if (P.powerW) text('state', w / 2, h / 2 + 8, P.fault ? '⚠ пробой' : `${P.powerW} Вт`);
   for (const t of def.terminals) {
     const p = termPos(c, def, t.id);

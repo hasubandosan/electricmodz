@@ -846,5 +846,118 @@
     190
    ]
   }
+ },
+ {
+  "id": "switch2w",
+  "label": "Проходной выключатель",
+  "role": "switch",
+  "short": "ПРОХ",
+  "size": [
+   70,
+   50
+  ],
+  "terminals": [
+   {
+    "id": "c",
+    "dx": 0,
+    "dy": 25
+   },
+   {
+    "id": "a",
+    "dx": 70,
+    "dy": 12
+   },
+   {
+    "id": "b",
+    "dx": 70,
+    "dy": 38
+   }
+  ],
+  "behavior": {
+   "kind": "changeover",
+   "positions": [
+    [
+     [
+      "c",
+      "a"
+     ]
+    ],
+    [
+     [
+      "c",
+      "b"
+     ]
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {},
+   "state": {
+    "closed": false
+   }
+  }
+ },
+ {
+  "id": "switchx",
+  "label": "Перекрёстный выключатель",
+  "role": "switch",
+  "short": "ПЕРЕКР",
+  "size": [
+   90,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "in1",
+    "dx": 0,
+    "dy": 15
+   },
+   {
+    "id": "in2",
+    "dx": 0,
+    "dy": 45
+   },
+   {
+    "id": "out1",
+    "dx": 90,
+    "dy": 15
+   },
+   {
+    "id": "out2",
+    "dx": 90,
+    "dy": 45
+   }
+  ],
+  "behavior": {
+   "kind": "changeover",
+   "positions": [
+    [
+     [
+      "in1",
+      "out1"
+     ],
+     [
+      "in2",
+      "out2"
+     ]
+    ],
+    [
+     [
+      "in1",
+      "out2"
+     ],
+     [
+      "in2",
+      "out1"
+     ]
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {},
+   "state": {
+    "closed": false
+   }
+  }
  }
 ]

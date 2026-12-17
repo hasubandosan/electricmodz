@@ -6,6 +6,7 @@ import { shortNodes, shortIssue, loadIssues } from './rules.js';
 import { breakerIssues } from './rules_breaker.js';
 import { peIssues } from './rules_pe.js';
 import { rcdIssues } from './rules_rcd.js';
+import { multiwayIssues } from './rules_multiway.js';
 import { relays, voltageIssues, mainsOf, NOMINAL } from './rules_voltage.js';
 
 const report = (issues, loads, tripped, wires) => ({
@@ -28,7 +29,8 @@ export function run(input, defs) {
   const loads = loadsOf(g, R).map((l) => ({ ...l, powered: l.powered && k > 0,
     currentA: l.currentA * k, volts: Math.round(l.volts * k) }));
   const issues = [...loadIssues(R, loads), ...breakerIssues(g, loads), ...peIssues(g, R), ...rcdIssues(g, R, defs),
-    ...relayIssues, ...voltageIssues(state, defs, loads, on)];
+    ...relayIssues, ...voltageIssues(state, defs, loads, on),
+    ...multiwayIssues(state, defs, loads)];
   const tripped = issues.flatMap((i) => (i.code === 'OVERLOAD' || i.code === 'RCD_N_BYPASS' ? [i.refs[0]]
     : i.code === 'RELAY_TRIP' ? [i.refs[0]] : i.code === 'LEAK_TRIP' ? i.refs.slice(0, -1) : []));
   return report(issues, loads, tripped, wires);

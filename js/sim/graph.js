@@ -21,6 +21,9 @@ export function buildGraph(state, defs) {
       for (const g of b.groups || [def.terminals.map((t) => t.id)])
         for (let i = 1; i < g.length; i++) link(key(c.id, g[0]), key(c.id, g[i]), { kind: 'bus' });
     }
+    // Переключатель: state.closed выбирает одно из двух положений.
+    if (b.kind === 'changeover') b.positions.forEach((pairs, pos) => pairs.forEach(([x, y]) =>
+      link(key(c.id, x), key(c.id, y), { kind: 'sw', id: c.id, closed: pos === Number(isClosed(c, def)) })));
     if (b.kind === 'contact') for (const [x, y] of b.pairs)
       link(key(c.id, x), key(c.id, y), { kind: def.role === 'switch' ? 'sw' : 'brk', id: c.id, closed: isClosed(c, def) });
   }
