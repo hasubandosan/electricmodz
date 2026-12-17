@@ -4,7 +4,7 @@ export default [
 
   'ui/place',            // T08
 
-  // 'ui/render',        // T09
+  'ui/render',           // T09
 
   // 'ui/wiring',        // T10
 

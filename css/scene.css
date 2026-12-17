@@ -1,0 +1,15 @@
+/* Стили схемы: компоненты, клеммы, провода (контракт 3.8) */
+.comp .body { fill: #1b2430; stroke: #3a4a5e; stroke-width: 1.5; }
+.comp.selected .body { stroke: var(--accent); stroke-width: 2.5; }
+.comp.bad .body { stroke: var(--bad); }
+.comp.trip .body { stroke: var(--bad); stroke-dasharray: 4 3; }
+.comp.lamp.on .body { fill: #5b4a10; stroke: var(--warn); filter: drop-shadow(0 0 8px var(--warn)); }
+.comp .label { fill: var(--text); font: 600 11px system-ui, sans-serif; pointer-events: none; }
+.comp .state { fill: var(--dim); font: 10px system-ui, sans-serif; pointer-events: none; }
+.comp .state.closed { fill: var(--ok); }
+.term { fill: #cbd5e1; stroke: var(--bg); stroke-width: 1.5; cursor: crosshair; }
+.term:hover { fill: var(--accent); }
+.tname { fill: var(--dim); font: 9px system-ui, sans-serif; pointer-events: none; }
+.wire { fill: none; stroke-linecap: round; pointer-events: none; }
+.wire.bad { stroke-dasharray: 6 4; }
+.hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }

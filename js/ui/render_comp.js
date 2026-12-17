@@ -1,0 +1,23 @@
+// Рисует один компонент и его клеммы (DOM-контракт 3.8).
+import { el, termPos } from './svg.js';
+
+const NAME = { source: 'ВВОД', switch: 'ВЫКЛ', lamp: 'ЛАМПА', socket: 'РОЗЕТКА', box: 'КОРОБКА' };
+
+export function drawComp(layer, c, def, flags) {
+  const [w, h] = def.size, P = { ...def.defaults?.props, ...c.props };
+  const cls = ['comp', def.role, ...Object.keys(flags).filter((k) => flags[k])].join(' ');
+  const g = el('g', { class: cls, 'data-id': c.id, transform: `translate(${c.x} ${c.y})` }, layer);
+  el('rect', { class: 'body', width: w, height: h, rx: 6 }, g);
+  const text = (klass, x, y, s, anchor = 'middle') => {
+    el('text', { class: klass, x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle' }, g).textContent = s;
+  };
+  text('label', w / 2, h / 2 - 7, def.role === 'breaker' ? `${P.rating}A ${P.curve}` : NAME[def.role] ?? def.label);
+  const closed = c.state?.closed ?? def.defaults?.state?.closed;
+  if (closed !== undefined) text(`state ${closed ? 'closed' : 'open'}`, w / 2, h / 2 + 8, flags.trip ? 'СРАБОТАЛ' : closed ? 'вкл' : 'выкл');
+  else if (P.powerW) text('state', w / 2, h / 2 + 8, `${P.powerW} Вт`);
+  for (const t of def.terminals) {
+    const p = termPos(c, def, t.id);
+    el('circle', { class: 'term', cx: t.dx, cy: t.dy, r: 5, 'data-c': c.id, 'data-t': t.id, 'data-x': p.x, 'data-y': p.y }, g);
+    text('tname', t.dx - p.ux * 11, t.dy - p.uy * 11, t.id, p.ux < 0 ? 'start' : p.ux > 0 ? 'end' : 'middle');
+  }
+}
