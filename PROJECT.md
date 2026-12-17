@@ -119,8 +119,13 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/core/loader.js | fetch JSON-данных | ready | T01 |
 | js/sim/graph.js | union-find, узлы | ready | T06 |
 | js/sim/labels.js | распространение меток L/N/PE | ready | T06 |
-| js/sim/rules.js | правила issues | stub | — |
-| js/sim/engine.js | `run(state) -> report` | stub | — |
+| js/sim/rules.js | КЗ, обрыв, выключатель в нуле, LAMP_OK | ready | T07 |
+| js/sim/severity.js | коды issues и severity | ready | T07 |
+| js/sim/loads.js | нагрузки, ток I=P/U | ready | T07 |
+| js/sim/rules_breaker.js | автомат/кабель, перегрузка | ready | T07 |
+| js/sim/rules_pe.js | заземление | ready | T07 |
+| tests/engine.test.mjs | сценарные тесты движка (`node tests/engine.test.mjs`) | ready | T07 |
+| js/sim/engine.js | `run(state) -> report` | ready | T07 |
 | js/ui/canvas.js | SVG-поле, зум и панорама | stub | — |
 | js/ui/render.js | отрисовка компонентов и проводов | stub | — |
 | js/ui/wiring.js | инструмент провода | stub | — |
@@ -145,7 +150,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T04 | issues.json (тексты ошибок) | done | claude | data/issues.json | — |
 | T05 | levels.json (3 уровня) | todo | — | data/levels.json | T03 |
 | T06 | graph.js + labels.js | done | claude | js/sim/graph.js, js/sim/labels.js | T01 |
-| T07 | rules.js + engine.js | todo | — | js/sim/rules.js, js/sim/engine.js | T06, C02 |
+| T07 | rules.js + engine.js | done | claude | js/sim/{rules,rules_breaker,rules_pe,severity,loads,engine}.js, tests/engine.test.mjs | T06, C02 |
 | T08 | SVG-канвас, зум, панорама | todo | — | js/ui/canvas.js | T02 |
 | T09 | Отрисовка компонентов и проводов | todo | — | js/ui/render.js | T08, T03 |
 | T10 | Инструмент провода, удаление (клик/ПКМ) | todo | — | js/ui/wiring.js | T09 |
@@ -194,3 +199,4 @@ v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (
 0.0 | 2026-12-17 | claude | T04 | 8 кодов issues с текстами
 0.0 | 2026-12-17 | claude | C02 | контракт движка: run(state, defs)
 0.0 | 2026-12-17 | claude | T06 | граф клемм, BFS, метки L/N/PE (state/wiring/direct)
+0.0 | 2026-12-17 | claude | T07 | движок run(state, defs), правила, 11 тестов
