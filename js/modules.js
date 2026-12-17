@@ -12,7 +12,7 @@ export default [
 
   'ui/levels',           // T12
 
-  // 'ui/inspector',     // T13
+  'ui/inspector',        // T13
 
   // 'ui/console',       // T14
 

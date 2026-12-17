@@ -15,3 +15,4 @@
 .hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
 .pending { fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
 .preview { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
+.wire.selected { filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 2px var(--accent)); }

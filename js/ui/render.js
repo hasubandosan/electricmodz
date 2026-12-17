@@ -24,7 +24,7 @@ export default {
         if (!a || !b) continue;
         const d = wirePath(termPos(a, defs[a.type], w.from.t), termPos(b, defs[b.type], w.to.t));
         const style = `stroke:var(--w-${w.color});stroke-width:${WIDTH[w.section] ?? 2}`;
-        el('path', { class: `wire${bad.has(w.id) ? ' bad' : ''}`, d, style, 'data-id': w.id }, lw);
+        el('path', { class: `wire${bad.has(w.id) ? ' bad' : ''}${w.id === sel ? ' selected' : ''}`, d, style, 'data-id': w.id }, lw);
         el('title', {}, el('path', { class: 'hit', d, 'data-id': w.id }, lw)).textContent = `${w.color}, ${w.section} мм²`;
       }
     };
