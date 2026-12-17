@@ -19,6 +19,8 @@
 .comp .body { cursor: move; }
 #field.erase .comp .body, #field.erase .term, #field.erase .hit { cursor: not-allowed; }
 @media (pointer: coarse) { .hit { stroke-width: 22; } }
+.wbend { fill: var(--accent); stroke: var(--bg); stroke-width: 2; cursor: move; }
+@media (pointer: coarse) { .wbend { r: 11px; } }
 .wire.broken { stroke-dasharray: 10 8; }
 .cut { fill: var(--bad); font: 700 18px system-ui, sans-serif; pointer-events: none; }
 /* E11: анимация тока */

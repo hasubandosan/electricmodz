@@ -58,6 +58,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 
 Расширение проводов v5 (необязательные поля, движок их игнорирует): `cable` (id многожильного кабеля) и `core` (жила: `L|N|PE|L1|L2|L3`). Кабель = пучок жил с общим сечением; ответвление делается в распредкоробке.
 
+Расширение v19 (W01): необязательное `wires[].pts` — точки изгиба одиночной жилы `[{x,y}]` от `from` к `to`; движок их не видит.
+
 Расширение v15 (кабели, E06): необязательное `cables[]`; в интерфейсе провода рисуются только кабелем, движок по-прежнему видит обычные `wires`.
 ```json
 { "id": "k1", "type": "nym3", "cores": ["L","N","PE"], "section": 1.5,
@@ -124,12 +126,13 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `canvas:click` | `{x, y}` | канвас |
 | `canvas:place` | `{type, x, y}` | place |
 | `wire:created` | `{from, to}` | инструмент провода |
-| `wire:remove` | `{id}` | канвас |
+| `wire:remove` | `{id, part?, i?}` | menu, gestures; part = `bend` убирает изгиб |
 | `component:select` | `{id \| null}` | render, канвас |
 | `component:toggle` | `{id}` | toggle (клик в симуляции), gestures (двойной клик/тап), menu |
 | `menu:open` | `{id, kind: comp\|wire\|cable, x, y, part?, end?, core?, i?}` | gestures (x, y — экранные; у кабеля part = body, end, bend или tip) |
 | `component:remove` | `{id}` | gestures, menu |
 | `wire:cancel` | `{}` | gestures, erase |
+| `wire:mode` | `{on}` | wiring: режим одиночной жилы |
 | `erase:mode` | `{on}` | erase |
 | `pinch:start` | `{}` | pinch: отменить drag и панораму |
 | `view:zoom` | `{x, y, dx, dy, factor}` (x, y — экранные) | pinch |
@@ -138,7 +141,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `cable:pick` | `{type \| null}` | cable_lay, erase: режим прокладки кабеля |
 | `cable:laid` | `{id}` | cable_lay |
 | `cable:remove` | `{id, part?, i?, end?, core?}` | gestures, cable_menu: без part — кабель, `bend` — изгиб, `tip` — отсоединить жилу |
-| `menu:items` | `{...menu:open, add(text, fn)}` | menu: пункты кабеля добавляет cable_menu |
+| `menu:items` | `{...menu:open, add(text, fn)}` | menu: пункты кабеля добавляет cable_menu, жилы — wire_bend |
 | `sim:run` | `{}` | кнопка «Проверить» |
 | `sim:report` | `{report}` | sim-runner |
 | `reset` | `{}` | кнопка «Сброс» |
@@ -183,6 +186,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - Хелперы `js/ui/svg.js` (не модуль): `el(tag, attrs, parent)`, `termPos(comp, def, tid) -> {x, y, ux, uy}`, `wirePath(a, b)`.
 - Кабели (v15): `g#layer-cables` над компонентами (оболочка `path.sheath`, жилы `path.core`, ручки `path.chit[data-part=body]`, `circle.cend[data-end]`, `circle.cbend[data-i]`, `circle.ctip[data-end][data-core]`), группа `g.cable[data-id]`. `g#layer-flow` лежит над кабелями. `g#layer-cable-ui` — превью прокладки и перетаскивания. Жилы-провода (`wires[].cable`) `render` не рисует.
 - Рейки (E04) `render` рисует первыми, под остальными компонентами: `g.comp.rail` с прорезями `rect.slot`. `js/ui/din.js` (не модуль): `sizeOf(c, def)`, `mountedOn(state, defs, rail)`, `seat(state, defs, c, x, y)`; используют drag, place и render_comp.
+- Изгибы жилы (W01): `circle.wbend[data-id][data-i]` в `#layer-wires`, только у выбранного провода вне симуляции; путь строит `js/ui/wire_geo.js` (не модуль).
 - Для отладки `window.__ctx` = ctx.
 
 ## 4. Карта модулей
@@ -211,7 +215,10 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/render.js | отрисовка компонентов и проводов | ready | T09 |
 | js/ui/render_comp.js | отрисовка одного компонента и клемм | ready | T09 |
 | css/scene.css | стили схемы | ready | T09 |
-| js/ui/wiring.js | инструмент провода, удаление провода | ready | T10 |
+| js/ui/wiring.js | режим «Одиночная жила»: прокладка с изгибами, удаление провода и изгиба | ready | W01 |
+| js/ui/wire_bend.js | перетаскивание и добавление изгибов жилы | ready | W01 |
+| js/ui/wire_geo.js | путь жилы с изгибами (не модуль) | ready | W01 |
+| tests/wires.test.mjs | тесты геометрии жил | ready | W01 |
 | js/ui/gestures.js | колёсико, меню, двойной клик/тап, режим удаления | ready | U02 |
 | js/ui/erase.js | кнопка и режим «Удаление» | ready | U02 |
 | js/ui/menu.js | меню элемента, удаление компонента | ready | U02 |
@@ -282,13 +289,16 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | F01 | Подписи в распредкоробке не налезают | done | claude | js/ui/render_comp.js | T16 |
 | F02 | Перетаскивание компонентов | done | claude | js/ui/drag.js, js/modules.js, css/scene.css | T16 |
 | F03 | Сохранение прогресса (localStorage) | done | claude | js/ui/levels.js, css/theme.css | T16 |
-| F04 | Цвет нового провода по потенциалу | done | claude | js/ui/wiring.js | T16 |
+| F04 | Цвет нового провода по потенциалу | done | claude | js/ui/wiring.js | режим «Одиночная жила»: прокладка с изгибами, удаление провода и изгиба | ready | W01 |
+| js/ui/wire_bend.js | перетаскивание и добавление изгибов жилы | ready | W01 |
+| js/ui/wire_geo.js | путь жилы с изгибами (не модуль) | ready | W01 |
+| tests/wires.test.mjs | тесты геометрии жил | ready | W01 |
 | E01 | УЗО и дифавтоматы | done | claude | js/sim/rules_rcd.js, js/sim/*, data/*, js/ui/*, tests/rcd.test.mjs | T07 |
 | E02 | Реле напряжения | done | claude | js/sim/*, data/*, js/ui/*, tests/voltage.test.mjs | T07 |
 | E03 | Проходные и перекрёстные выключатели | done | claude | js/sim/*, data/*, js/ui/render_comp.js, tests/multiway.test.mjs | T07 |
 | E04 | DIN-рейка щитка: модульные аппараты садятся на рейку, рейка носит их с собой | done | claude | js/ui/{din,drag,place,render,render_comp,palette,inspector}.js, data/components.json, css/scene.css, tests/din.test.mjs | T09 |
 | E05 | Уровни щитка (квартирный щит) | todo (отложено: приоритет у песочницы) | — | data/levels_panel.json | E01, E04 |
-| E06 | Многожильный кабель в интерфейсе (жилы L/N/PE, ответвление в коробке) | todo | — | js/ui/cable.js | C04, T10 |
+| E06 | Многожильный кабель в интерфейсе (жилы L/N/PE, ответвление в коробке) | done | claude | js/ui/cable.js | C04, T10 |
 | E07 | Движок: метки источника, 2/3 фазы, 3P-автомат, WRONG_VOLTAGE | done | claude | js/sim/*, data/components.json, data/issues.json, tests/phases.test.mjs | C04, T07 |
 | E08 | Уровни: кабель и трёхфазное подключение | todo (отложено: приоритет у песочницы) | — | data/levels_3ph.json | E06, E07 |
 | E09 | Блок «Сеть и аварии» | done | claude | js/ui/mains.js, console.js, index.html, js/modules.js, css/theme.css | E02 |
@@ -299,7 +309,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | S01 | Песочница: уровень без цели, все компоненты в палитре, свободная схема без проверки «пройден» | done | claude | data/levels.json, js/sim/levelcheck.js, js/ui/{levels,console}.js, css/theme.css, tests/levels.test.mjs | E04 |
 | S02 | Реальные нагрузки: мощность из списка приборов (лампа, чайник, обогреватель, плита), значения в инспекторе | done | claude | data/components.json, js/ui/{appliance,render_comp}.js, js/modules.js, tests/appliances.test.mjs | S01 |
 | S03 | Расчёт жил: ток, мощность и допустимый ток по сечению в подсказке и инспекторе кабеля | done | claude | js/sim/{ampacity,rules_breaker}.js, js/ui/{calc,cable,render}.js, js/modules.js, css/theme.css, tests/ampacity.test.mjs | S01 |
-| W01 | Отдельные жилы (одиночные провода) с изгибами: прокладка от клеммы к клемме с точками изгиба, перетаскивание и удаление изгибов; нужны для щитка | todo | — | js/ui/{wire_lay,wire_bend,wire_geo,wiring,render,menu}.js, js/modules.js, css/scene.css, tests/wires.test.mjs | S01, E06 |
+| W01 | Отдельные жилы (одиночные провода) с изгибами: прокладка от клеммы к клемме с точками изгиба, перетаскивание и удаление изгибов; нужны для щитка | done | claude | js/ui/{wiring,wire_bend,wire_geo,render,flow,menu,gestures,mobile}.js, js/modules.js, css/scene.css, tests/wires.test.mjs | S01, E06 |
 | E11 | Анимация тока: бегущие точки, скорость = ток, густота и яркость = напряжение | done | claude | js/sim/{flow,engine,graph}.js, js/ui/{flow,render}.js, js/modules.js, css/scene.css, tests/flow.test.mjs | E10, U03 |
 
 ## 6. Ограничения и известные баги
@@ -312,7 +322,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - На узком экране схема после «вся схема» мелкая: перед соединением клемм увеличьте двумя пальцами.
 - История отмены живёт до перезагрузки страницы (до 100 шагов на уровень); напряжение сети в неё не входит.
 - При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
-- Кабели (E06): создание одиночных проводов в интерфейсе отключено (`PLAIN = false` в `js/ui/wiring.js`); одиночные провода остаются только в стартовых схемах уровней и старых сохранениях, их можно удалять. Одно сечение на весь кабель. Кабели не огибают компоненты и не считают длину (падения напряжения нет). Жилы, у которых не подключены оба конца, движок не видит.
+- Кабели (E06) и одиночные жилы (W01): изгибы жилы не двигаются вместе с компонентом; изгиб ставится только на пустом месте поля (не поверх компонента или кабеля); концы жилы нельзя переставить на другую клемму — удалите и проложите заново. Одно сечение на весь кабель. Кабели не огибают компоненты и не считают длину (падения напряжения нет). Жилы, у которых не подключены оба конца, движок не видит.
 - Расчёт жил (S03): допустимый ток — ориентир для меди при скрытой проводке и двух нагруженных жилах (1.5 → 19 А, 2.5 → 27 А, 4 → 38 А, 6 → 46 А); температура, пучки кабелей, способ прокладки и длина не учитываются. Токи показываются только после «Проверить», при сработавшей защите они нулевые. Процент выше 100 подсвечивается красным.
 - Приборы (S02): мощность постоянная, cos φ = 1, пусковых токов нет (двигатели, холодильник, лампы накаливания в момент включения); список приборов типовой, без разброса по моделям.
 - Песочница (S01): схема сохраняется в localStorage как у остальных уровней; «Сброс» очищает поле. Новые компоненты автоматически в палитру не попадают: добавляйте их id в `palette` песочницы (тест `levels` напомнит).
@@ -347,6 +357,7 @@ v15 | 2026-12-17 | E06 | 3.2: cables[] (концы, изгибы, link жил к
 v16 | 2026-12-17 | E04 | 3.3: компонент `din` (role rail, behavior none, stretch), `din: true` у модульных аппаратов; 3.8: порядок слоёв и din.js (обратно совместимо)
 v17 | 2026-12-17 | S01 | 3.7: уровень `sandbox: true` без pass/solution, check возвращает «не пройден» без причин (обратно совместимо)
 v18 | 2026-12-17 | S02 | 3.3: load.appliances, props.appliance (обратно совместимо)
+v19 | 2026-12-17 | W01 | wires[].pts, событие wire:mode, wire:remove с part=bend, menu:items для провода (обратно совместимо)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -392,3 +403,4 @@ v18 | 2026-12-17 | S02 | 3.3: load.appliances, props.appliance (обратно �
 0.0 | 2026-12-17 | claude | S01 | уровень «Песочница»: первый в списке и по умолчанию, все 19 компонентов в палитре, пустое поле, без оценки; схема сохраняется
 0.0 | 2026-12-17 | claude | S02 | приборы в инспекторе: 5 ламп, 11 приборов для розетки, 4 для 3P-розетки, 4 для нагревателя 400 В; мощность подставляется, прибор подписывает деталь; шире списки мощностей
 0.0 | 2026-12-17 | claude | S03 | в инспекторе кабеля и провода блок «Расчёт»: допустимый ток и макс. автомат по сечению, ток, мощность и % от допустимого по каждой жиле; процент в подсказках жил; таблица макс. автомата вынесена в sim/ampacity.js; в доске задача W01 (отдельные жилы с изгибами)
+0.0 | 2026-12-17 | claude | W01 | одиночные жилы с изгибами: кнопка «Одиночная жила», клемма → точки → клемма; ручки изгибов, ПКМ «Добавить/Убрать изгиб»; в доске E06 отмечена done

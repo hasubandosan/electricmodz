@@ -26,6 +26,10 @@ export default {
       if (type) open('');
       say(type ? 'Тапните по полю, чтобы поставить деталь' : '');
     });
+    bus.on('wire:mode', ({ on }) => {
+      if (on) open('');
+      say(on ? 'Клемма → точки изгиба на поле → клемма' : '');
+    });
     // Консоль подписана раньше, поэтому текст отчёта в ней уже готов.
     bus.on('sim:report', ({ report }) => say(report
       ? [$('#console .verdict'), $('#console .issue h3')].map((n) => n?.textContent).filter(Boolean).join(' · ') : ''));

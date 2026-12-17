@@ -19,6 +19,9 @@ export default {
         bus.emit('menu:items', { ...target, add: (text, fn) => list.push([text, fn]) });
         return list;
       }
+      if (target.part === 'bend') {
+        return state.get().simulating ? [] : [['Убрать изгиб', () => bus.emit('wire:remove', target)]];
+      }
       const s = state.get(), c = kind === 'comp' && s.components.find((x) => x.id === id);
       const list = [];
       if (c && c.state?.closed !== undefined) {
@@ -36,6 +39,7 @@ export default {
         const cut = !!s.wires.find((w) => w.id === id)?.broken;
         list.push([cut ? 'Восстановить провод' : 'Оборвать провод', () => change('wires', id, (x) => { x.broken = !cut; })],
           ['Коснуться провода', touch]);
+        bus.emit('menu:items', { ...target, add: (text, fn) => list.push([text, fn]) });
       }
       list.push(['Свойства', () => {
         bus.emit('component:select', { id });
@@ -50,7 +54,8 @@ export default {
         b.addEventListener('click', () => { close(); run(); });
         return b;
       }));
-      box.hidden = false;
+      box.hidden = !box.firstChild;
+      if (box.hidden) return;
       const r = box.getBoundingClientRect();
       box.style.left = `${Math.max(4, Math.min(target.x + 4, innerWidth - r.width - 4))}px`;
       box.style.top = `${Math.max(4, Math.min(target.y + 4, innerHeight - r.height - 4))}px`;

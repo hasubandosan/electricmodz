@@ -53,4 +53,6 @@ export default [
   'ui/appliance',        // S02
 
   'ui/calc',             // S03
+
+  'ui/wire_bend',        // W01
 ];

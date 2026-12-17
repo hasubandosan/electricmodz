@@ -6,6 +6,8 @@ export default {
     let press = null, last = null, moved = false, swallow = false, erase = false, timer = 0;
     const find = (node) => {
       const hit = node.closest('.hit'), comp = node.closest('.comp'), cab = node.closest('.cable');
+      const bend = node.closest('.wbend');
+      if (bend) return { id: bend.dataset.id, kind: 'wire', part: 'bend', i: bend.dataset.i };
       if (hit) return { id: hit.dataset.id, kind: 'wire' };
       if (cab) { // кабель: часть (body|end|bend|tip) и её адрес лежат в data-*
         const p = node.closest('[data-part]')?.dataset ?? {};

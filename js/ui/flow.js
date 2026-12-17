@@ -1,5 +1,6 @@
 // Анимация тока (E11): точки бегут по проводам. Скорость = ток, густота и яркость = напряжение («напор»).
-import { el, termPos, wirePath } from './svg.js';
+import { el, termPos } from './svg.js';
+import { wireD } from './wire_geo.js';
 import { corePath, coreWidth } from './cable_geo.js';
 
 const WIDTH = { 1.5: 2, 2.5: 3, 4: 4, 6: 5 }, REF = 230;
@@ -27,7 +28,7 @@ export default {
           b = s.components.find((c) => c.id === w?.to.c);
         if (!a || !b) continue;
         const p = gap(f.voltageV), pa = termPos(a, defs[a.type], w.from.t), pb = termPos(b, defs[b.type], w.to.t);
-        const k = w.cable && s.cables.find((x) => x.id === w.cable), d = k ? corePath(k, w.core, pa, pb) : wirePath(pa, pb);
+        const k = w.cable && s.cables.find((x) => x.id === w.cable), d = k ? corePath(k, w.core, pa, pb) : wireD(pa, pb, w.pts);
         el('path', { class: `flow${bad.has(f.id) ? ' hot' : ''}`, d, 'stroke-dasharray': `0.1 ${p - 0.1}`,
           style: `stroke-width:${k ? coreWidth(k) + 1.5 : (WIDTH[w.section] ?? 2) + 2.5};opacity:${glow(f.voltageV)};--p:${p}px;--s:${-f.dir};--dur:${p / speed(f.currentA)}s` }, layer);
       }
