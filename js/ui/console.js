@@ -28,6 +28,9 @@ export default {
         const text = need(level, r);
         if (text) box.append(make('p', 'need', text));
       }
+      if (s.components.some((c) => c.state?.closed === false)) {
+        box.append(make('p', 'hint', 'Есть выключенный выключатель или автомат: обрыв за ним ожидаем.'));
+      }
       for (const i of report.issues) {
         const t = data.issues[i.code], item = make('section', 'issue', '');
         item.append(make('h3', i.severity, t.title), make('p', '', t.explain));

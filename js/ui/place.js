@@ -9,7 +9,7 @@ export default {
       svg.style.cursor = type ? 'copy' : '';
     });
     bus.on('canvas:click', ({ x, y }) => {
-      if (!pick) return;
+      if (!pick || state.get().simulating) return;
       const type = pick, def = data.components.find((d) => d.id === type);
       state.patch((s) => {
         let i = 1;
