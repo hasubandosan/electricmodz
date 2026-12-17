@@ -209,6 +209,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | F01 | Подписи в распредкоробке не налезают | done | claude | js/ui/render_comp.js | T16 |
 | F02 | Перетаскивание компонентов | done | claude | js/ui/drag.js, js/modules.js, css/scene.css | T16 |
 | F03 | Сохранение прогресса (localStorage) | done | claude | js/ui/levels.js, css/theme.css | T16 |
+| F04 | Цвет нового провода по потенциалу | done | claude | js/ui/wiring.js | T16 |
 | E01 | УЗО и дифавтоматы | todo | — | data/components.json (+) , js/sim/rules_rcd.js | T07 |
 | E02 | Реле напряжения | todo | — | js/sim/rules_voltage.js | T07 |
 | E03 | Проходные и перекрёстные выключатели | todo | — | js/sim/behaviors/* | T07 |
@@ -272,3 +273,4 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 0.0 | 2026-12-17 | claude | F01 | название над коробкой, id под клеммами
 0.0 | 2026-12-17 | claude | F02 | drag за корпус, привязка к сетке 12
 0.0 | 2026-12-17 | claude | F03 | схема каждого уровня и отметка «пройден»; «Сброс» возвращает старт
+0.0 | 2026-12-17 | claude | F04 | N синий и PE жёлто-зелёный и через коробку
