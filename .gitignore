@@ -1,0 +1,32 @@
+# Патчи (храним вне репозитория или с этим расширением)
+*.patch
+*.diff
+*.orig
+*.rej
+/patches/
+
+# ОС
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Редакторы и IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python (локальный сервер, скрипты)
+__pycache__/
+*.pyc
+.venv/
+
+# Логи и временные файлы
+*.log
+*.tmp
+.cache/
+
+# Node (на случай локальных тестов, проект сам без npm)
+node_modules/
+package-lock.json

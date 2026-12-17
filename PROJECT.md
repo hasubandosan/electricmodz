@@ -1,0 +1,183 @@
+# PROJECT.md — Тренажёр бытового электромонтажа
+
+> Агент: читай этот файл первым, обновляй в том же диффе, что и код.
+> Таблицы построчные, журнал только дописывается в конец.
+
+## 1. Цель и стек
+- Тренажёр-симулятор бытового электромонтажа (220/230 В, 1 фаза, TN-S/TN-C-S): от лампы до щитка.
+- Приложение проверяет схему и объясняет, почему она работает или почему авария.
+- Vanilla JS (ES-модули), HTML, CSS, SVG. Без сборщика, npm и библиотек.
+- Запуск: `python -m http.server 8000` (на `file://` модули не работают).
+- Данные (компоненты, уровни, тексты ошибок) в JSON, движок их не знает.
+
+## 2. Правила для агентов
+- Один агент = одна задача = ветка `feature/<ID>` = свой набор файлов.
+- Перед началом: статус `claimed` + запись файлов в доске. Чужие файлы не трогать.
+- Контракты (раздел 3) меняются только отдельной задачей + запись в «Журнале контрактов».
+- Изменение контракта: обратно совместимое или с миграцией (`v` в CircuitState).
+- Выдача только unified diff (`a/`, `b/`, контекст ≥3 строк). Патчи: `*.patch` в `.gitignore`.
+- `done` только после чек-листа (раздел 7).
+- Модуль ≤ ~60 строк, одна ответственность. Модули не импортируют друг друга: только EventBus и `ctx.state`.
+
+## 3. Контракты
+
+### 3.1 Модуль
+```js
+export default { id: 'name', init(ctx), update?(ctx, dt) }
+// ctx = { bus, state, data, $ }
+// bus.on(evt, fn) -> off(); bus.emit(evt, payload)
+// state.get() -> CircuitState (копия); state.set(next); state.patch(fn(draft))
+// data = { components, levels, issues }  (загруженные JSON)
+// $ = (sel, root?) -> Element
+```
+Исключение: `core/*` импортируются всеми, `main.js` подключает модули.
+
+### 3.2 CircuitState (сериализуемый JSON, версия `v`)
+```json
+{
+  "v": 1,
+  "levelId": "lvl1",
+  "simulating": false,
+  "components": [
+    { "id": "c1", "type": "source", "x": 80, "y": 120,
+      "props": { "rating": 16 },
+      "state": { "closed": true } }
+  ],
+  "wires": [
+    { "id": "w1", "from": {"c": "c1", "t": "L"}, "to": {"c": "c2", "t": "in"},
+      "color": "brown", "section": 1.5 }
+  ]
+}
+```
+- `type` ссылается на `data/components.json`; в состоянии нет функций и ссылок на DOM.
+- `props`: `rating` (6/10/16/25/32), `curve` (B/C), `poles` (1/2), `powerW` (нагрузка).
+- `state.closed`: включён выключатель/автомат.
+- Цвета: `brown|red|black` (L), `blue` (N), `yellowgreen` (PE), `white|orange` (коммутируемая L).
+- Сечение: 1.5 / 2.5 / 4 / 6 мм², медь.
+
+### 3.3 Описание компонента (`data/components.json`)
+```json
+{ "id": "switch1", "label": "Выключатель",
+  "terminals": [{"id":"a","dx":0,"dy":0},{"id":"b","dx":60,"dy":0}],
+  "behavior": { "kind": "contact", "pairs": [["a","b"]] },
+  "props": {} }
+```
+`behavior.kind`: `source` | `contact` (замыкает пары при `state.closed`) | `bus` (все клеммы накоротко: коробка) | `load` (между парами нагрузка, `powerW`) | `earth` (клемма PE, корпус).
+
+### 3.4 report (результат `SimulationEngine.run(state) -> report`)
+```json
+{
+  "ok": false,
+  "issues": [
+    { "code": "SHORT_CIRCUIT", "severity": "error",
+      "refs": ["w3", "c4"], "params": {} }
+  ],
+  "loads": [ { "id": "c5", "powered": true, "currentA": 0.43 } ],
+  "wires": [ { "id": "w1", "currentA": 0.43, "label": "L" } ],
+  "tripped": ["c2"]
+}
+```
+Тексты по `code` лежат в `data/issues.json` (`title`, `explain`, `fix`).
+
+Коды `issues`: `SHORT_CIRCUIT`, `OPEN_CIRCUIT`, `SWITCH_ON_NEUTRAL`, `BREAKER_CABLE_MISMATCH`, `NO_EARTH`, `PE_MIXED`, `LAMP_OK`, `OVERLOAD`.
+
+### 3.5 События EventBus
+| событие | payload | кто шлёт |
+|---|---|---|
+| `state:changed` | `{state}` | state-store |
+| `level:load` | `{levelId}` | панель уровней |
+| `level:loaded` | `{level}` | level-runner |
+| `palette:pick` | `{type}` | палитра |
+| `canvas:place` | `{type, x, y}` | канвас |
+| `wire:created` | `{from, to}` | инструмент провода |
+| `wire:remove` | `{id}` | канвас |
+| `component:select` | `{id}` | канвас |
+| `component:toggle` | `{id}` | канвас (в симуляции) |
+| `sim:run` | `{}` | кнопка «Проверить» |
+| `sim:report` | `{report}` | sim-runner |
+| `reset` | `{}` | кнопка «Сброс» |
+
+### 3.6 Алгоритм SimulationEngine (чистая функция)
+1. **Узлы:** union-find по клеммам. Объединяем: концы проводов; клеммы `bus`; пары `contact` при `closed`.
+2. **Метки:** от клемм `source` (L, N, PE) BFS по узлам. Узел получает набор меток `{L,N,PE}` и флаг «через контакт» (был ли контакт выключателя на пути).
+3. **КЗ:** есть узел с метками L и N одновременно, и на пути нет нагрузки → `SHORT_CIRCUIT`, срабатывает ближайший автомат (по номиналу и характеристике B/C).
+4. **Нагрузка:** для `load` смотрим метки обеих сторон. `{L}`+`{N}` → запитана, ток `I = P / 230`. Нет L или N → `OPEN_CIRCUIT` с указанием, чего не хватает.
+5. **Выключатель в нуле:** L подаётся на нагрузку без контакта, а N только через контакт → `SWITCH_ON_NEUTRAL`.
+6. **Кабель и автомат:** для каждого провода на пути тока: макс. номинал автомата по сечению (1.5→10 А, 2.5→16, 4→25, 6→32). Если `rating` выше → `BREAKER_CABLE_MISMATCH`. Ток нагрузки выше номинала → `OVERLOAD`.
+7. **PE:** клемма PE розетки без метки PE → `NO_EARTH`; метки L/N на PE-узле → `PE_MIXED`.
+8. Результат собирается в `report` (3.4). Без DOM, без побочных эффектов, без `Date`/`Math.random`.
+
+## 4. Карта модулей
+| файл | ответственность | статус | владелец |
+|---|---|---|---|
+| index.html | каркас страницы, 3 колонки | stub | — |
+| css/theme.css | тёмная тема, сетка | stub | — |
+| js/main.js | загрузка data/, подключение модулей | stub | — |
+| js/core/bus.js | EventBus | stub | — |
+| js/core/store.js | CircuitState store + миграции `v` | stub | — |
+| js/core/loader.js | fetch JSON-данных | stub | — |
+| js/sim/graph.js | union-find, узлы | stub | — |
+| js/sim/labels.js | распространение меток L/N/PE | stub | — |
+| js/sim/rules.js | правила issues | stub | — |
+| js/sim/engine.js | `run(state) -> report` | stub | — |
+| js/ui/canvas.js | SVG-поле, зум и панорама | stub | — |
+| js/ui/render.js | отрисовка компонентов и проводов | stub | — |
+| js/ui/wiring.js | инструмент провода | stub | — |
+| js/ui/palette.js | левая панель компонентов | stub | — |
+| js/ui/levels.js | список уровней, цели | stub | — |
+| js/ui/inspector.js | правая панель свойств | stub | — |
+| js/ui/console.js | консоль отчёта, подсветка | stub | — |
+| js/ui/toolbar.js | сброс, «Проверить», режим симуляции | stub | — |
+| js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | stub | — |
+| data/components.json | описание компонентов | stub | — |
+| data/levels.json | 3 уровня MVP | stub | — |
+| data/issues.json | тексты ошибок | stub | — |
+
+## 5. Доска задач
+| ID | описание | статус | агент | файлы | зависит от |
+|---|---|---|---|---|---|
+| T01 | EventBus, store, loader | todo | — | js/core/* | — |
+| T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
+| T03 | components.json (все компоненты MVP) | todo | — | data/components.json | — |
+| T04 | issues.json (тексты ошибок) | todo | — | data/issues.json | — |
+| T05 | levels.json (3 уровня) | todo | — | data/levels.json | T03 |
+| T06 | graph.js + labels.js | todo | — | js/sim/graph.js, js/sim/labels.js | T01 |
+| T07 | rules.js + engine.js | todo | — | js/sim/rules.js, js/sim/engine.js | T06 |
+| T08 | SVG-канвас, зум, панорама | todo | — | js/ui/canvas.js | T02 |
+| T09 | Отрисовка компонентов и проводов | todo | — | js/ui/render.js | T08, T03 |
+| T10 | Инструмент провода, удаление (клик/ПКМ) | todo | — | js/ui/wiring.js | T09 |
+| T11 | Палитра компонентов | todo | — | js/ui/palette.js | T03, T08 |
+| T12 | Панель уровней | todo | — | js/ui/levels.js | T05, T02 |
+| T13 | Инспектор (номинал, сечение, цвет) | todo | — | js/ui/inspector.js | T09 |
+| T14 | Консоль отчёта и подсветка | todo | — | js/ui/console.js | T07, T04 |
+| T15 | Тулбар и simrun | todo | — | js/ui/toolbar.js, js/ui/simrun.js | T07 |
+| T16 | Переключение выключателей/автоматов в симуляции | todo | — | js/ui/toggle.js | T09, T15 |
+| E01 | УЗО и дифавтоматы | todo | — | data/components.json (+) , js/sim/rules_rcd.js | T07 |
+| E02 | Реле напряжения | todo | — | js/sim/rules_voltage.js | T07 |
+| E03 | Проходные и перекрёстные выключатели | todo | — | js/sim/behaviors/* | T07 |
+| E04 | DIN-рейка щитка | todo | — | js/ui/din.js | T09 |
+| E05 | Уровни щитка (квартирный щит) | todo | — | data/levels_panel.json | E01, E04 |
+
+## 6. Ограничения и известные баги
+- Только однофазная сеть, медь, 230 В, постоянные значения мощности.
+- Нет учёта длины кабеля и падения напряжения.
+- Срабатывание автомата упрощено (по номиналу и B/C, без времятоковой кривой).
+- Нет УЗО, дифавтоматов, реле напряжения, проходных выключателей (см. E01–E05).
+- Нет сохранения прогресса между сессиями.
+- Нет мобильной раскладки и тач-жестов.
+
+## 7. Чек-лист готовности
+- [ ] `git apply --check --stat change.diff` проходит
+- [ ] сервер стартует, консоль браузера без ошибок
+- [ ] затронутые сценарии уровней проходят вручную
+- [ ] PROJECT.md обновлён (доска, карта модулей, журнал)
+
+## 8. Журнал контрактов
+версия | дата | задача | изменение
+--- | --- | --- | ---
+v1 | 2026-12-17 | init | первичные контракты 3.1–3.6
+
+## 9. Журнал изменений
+версия | дата | агент | задача | что сделано
+--- | --- | --- | --- | ---
+0.0 | 2026-12-17 | claude | init | создан PROJECT.md: архитектура, контракты, доска T01–T16, E01–E05
