@@ -6,7 +6,7 @@ export default [
 
   'ui/render',           // T09
 
-  // 'ui/wiring',        // T10
+  'ui/wiring',           // T10
 
   // 'ui/palette',       // T11
 

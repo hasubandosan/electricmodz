@@ -168,7 +168,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/render.js | отрисовка компонентов и проводов | ready | T09 |
 | js/ui/render_comp.js | отрисовка одного компонента и клемм | ready | T09 |
 | css/scene.css | стили схемы | ready | T09 |
-| js/ui/wiring.js | инструмент провода | stub | — |
+| js/ui/wiring.js | инструмент провода, удаление | ready | T10 |
 | js/ui/palette.js | левая панель компонентов | stub | — |
 | js/ui/levels.js | список уровней, цели | stub | — |
 | js/ui/inspector.js | правая панель свойств | stub | — |
@@ -198,7 +198,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T07 | rules.js + engine.js | done | claude | js/sim/{rules,rules_breaker,rules_pe,severity,loads,engine}.js, tests/engine.test.mjs | T06, C02 |
 | T08 | SVG-канвас, зум, панорама | done | claude | js/ui/canvas.js, js/ui/place.js, js/ui/svg.js, js/modules.js, js/main.js | T02, C05 |
 | T09 | Отрисовка компонентов и проводов | done | claude | js/ui/render.js, js/ui/render_comp.js, css/scene.css, index.html, js/modules.js | T08, T03 |
-| T10 | Инструмент провода, удаление (клик/ПКМ) | todo | — | js/ui/wiring.js | T09 |
+| T10 | Инструмент провода, удаление (клик/ПКМ) | done | claude | js/ui/wiring.js, js/modules.js, css/scene.css | T09 |
 | T11 | Палитра компонентов | todo | — | js/ui/palette.js | T03, T08 |
 | T12 | Панель уровней | todo | — | js/ui/levels.js | T05, T02 |
 | T13 | Инспектор (номинал, сечение, цвет) | todo | — | js/ui/inspector.js | T09 |
@@ -259,3 +259,4 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 0.0 | 2026-12-17 | claude | C05 | контракт 3.8: SVG-слой
 0.0 | 2026-12-17 | claude | T08 | канвас: зум, панорама, слои; place; svg-хелперы
 0.0 | 2026-12-17 | claude | T09 | render: компоненты, клеммы, провода, подсветка по report
+0.0 | 2026-12-17 | claude | T10 | провод по двум клеммам, превью, ПКМ удаляет провод/компонент, Esc отменяет
