@@ -101,13 +101,18 @@
   },
   "defaults": {
    "props": {
-    "powerW": 100
+    "powerW": 100,
+    "fault": false
    },
    "state": {}
   },
   "options": {
    "powerW": [
     100
+   ],
+   "fault": [
+    false,
+    true
    ]
   }
  },
@@ -148,7 +153,8 @@
   },
   "defaults": {
    "props": {
-    "powerW": 2000
+    "powerW": 2000,
+    "fault": false
    },
    "state": {}
   },
@@ -156,6 +162,10 @@
    "powerW": [
     2000,
     2200
+   ],
+   "fault": [
+    false,
+    true
    ]
   }
  },
@@ -582,7 +592,8 @@
   },
   "defaults": {
    "props": {
-    "powerW": 6000
+    "powerW": 6000,
+    "fault": false
    },
    "state": {}
   },
@@ -591,6 +602,10 @@
     3000,
     6000,
     9000
+   ],
+   "fault": [
+    false,
+    true
    ]
   }
  },
@@ -632,7 +647,8 @@
   },
   "defaults": {
    "props": {
-    "powerW": 4000
+    "powerW": 4000,
+    "fault": false
    },
    "state": {}
   },
@@ -640,7 +656,130 @@
    "powerW": [
     2000,
     4000
+   ],
+   "fault": [
+    false,
+    true
    ]
   }
+ },
+ {
+  "id": "rcd2p",
+  "label": "УЗО 30 мА",
+  "role": "rcd",
+  "size": [
+   70,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "in_l",
+    "dx": 15,
+    "dy": 0
+   },
+   {
+    "id": "out_l",
+    "dx": 15,
+    "dy": 60
+   },
+   {
+    "id": "in_n",
+    "dx": 55,
+    "dy": 0
+   },
+   {
+    "id": "out_n",
+    "dx": 55,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "contact",
+   "pairs": [
+    [
+     "in_l",
+     "out_l"
+    ],
+    [
+     "in_n",
+     "out_n"
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {},
+   "state": {
+    "closed": true
+   }
+  },
+  "rcd": true
+ },
+ {
+  "id": "rcbo",
+  "label": "Дифавтомат 30 мА",
+  "role": "breaker",
+  "size": [
+   70,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "in_l",
+    "dx": 15,
+    "dy": 0
+   },
+   {
+    "id": "out_l",
+    "dx": 15,
+    "dy": 60
+   },
+   {
+    "id": "in_n",
+    "dx": 55,
+    "dy": 0
+   },
+   {
+    "id": "out_n",
+    "dx": 55,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "contact",
+   "pairs": [
+    [
+     "in_l",
+     "out_l"
+    ],
+    [
+     "in_n",
+     "out_n"
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {
+    "rating": 16,
+    "curve": "B",
+    "poles": 2
+   },
+   "state": {
+    "closed": true
+   }
+  },
+  "options": {
+   "rating": [
+    6,
+    10,
+    16,
+    25,
+    32
+   ],
+   "curve": [
+    "B",
+    "C"
+   ]
+  },
+  "rcd": true
  }
 ]

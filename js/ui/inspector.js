@@ -1,7 +1,7 @@
 // Инспектор: параметры выбранного компонента (options) или провода (сечение, цвет).
 const COLORS = { brown: 'коричневый', red: 'красный', black: 'чёрный', blue: 'синий',
   yellowgreen: 'жёлто-зелёный', white: 'белый', orange: 'оранжевый' };
-const NAMES = { rating: 'Номинал, А', curve: 'Характеристика', powerW: 'Мощность, Вт' };
+const NAMES = { rating: 'Номинал, А', curve: 'Характеристика', powerW: 'Мощность, Вт', fault: 'Пробой на корпус' };
 const make = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
 
 export default {
@@ -35,7 +35,8 @@ export default {
         const def = data.components.find((d) => d.id === c.type);
         box.append(make('p', def.label), ...Object.entries(def.options ?? {}).map(([key, values]) =>
           field(NAMES[key] ?? key, values, c.props?.[key] ?? def.defaults?.props?.[key],
-            edit('components', (x, v) => { x.props = { ...x.props, [key]: v }; }))));
+            edit('components', (x, v) => { x.props = { ...x.props, [key]: v }; }),
+            (v) => (typeof v === 'boolean' ? (v ? 'да' : 'нет') : v))));
       } else {
         sel = null;
         box.append(make('p', 'Кликните по проводу или компоненту.'));

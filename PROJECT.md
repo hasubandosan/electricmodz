@@ -88,6 +88,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 
 Расширение report v5: `loads[].voltageV` (напряжение на нагрузке по схеме), `loads[].currentA` = ток фазы (максимум по ветвям); новый код `WRONG_VOLTAGE` (напряжение не равно `ratedV`).
 
+Расширение v7 (УЗО): у компонента `rcd: true` (пары L и N); у `load` `props.fault` (пробой на корпус); коды `LEAK_TRIP`, `FAULT_NO_RCD`, `CASE_LIVE`, `RCD_N_BYPASS`.
+
 ### 3.5 События EventBus
 | событие | payload | кто шлёт |
 |---|---|---|
@@ -176,6 +178,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/toolbar.js | сброс, «Проверить» | ready | T15 |
 | js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | ready | T15 |
 | js/ui/toggle.js | переключение в симуляции | ready | T16 |
+| js/sim/rules_rcd.js | УЗО и пробой на корпус | ready | E01 |
 | data/components.json | описание компонентов | ready | T03 |
 | data/levels.json | 3 уровня MVP | ready | T05 |
 | js/sim/levelcheck.js | check(level,state,report) | ready | T05 |
@@ -210,7 +213,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | F02 | Перетаскивание компонентов | done | claude | js/ui/drag.js, js/modules.js, css/scene.css | T16 |
 | F03 | Сохранение прогресса (localStorage) | done | claude | js/ui/levels.js, css/theme.css | T16 |
 | F04 | Цвет нового провода по потенциалу | done | claude | js/ui/wiring.js | T16 |
-| E01 | УЗО и дифавтоматы | todo | — | data/components.json (+) , js/sim/rules_rcd.js | T07 |
+| E01 | УЗО и дифавтоматы | done | claude | js/sim/rules_rcd.js, js/sim/*, data/*, js/ui/*, tests/rcd.test.mjs | T07 |
 | E02 | Реле напряжения | todo | — | js/sim/rules_voltage.js | T07 |
 | E03 | Проходные и перекрёстные выключатели | todo | — | js/sim/behaviors/* | T07 |
 | E04 | DIN-рейка щитка | todo | — | js/ui/din.js | T09 |
@@ -223,7 +226,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - Медь, постоянные значения мощности; нагрузки симметричны, перекос фаз и ток в N не считаются; 4P-автомата нет.
 - Нет учёта длины кабеля и падения напряжения.
 - Срабатывание автомата упрощено (по номиналу и B/C, без времятоковой кривой).
-- Нет УЗО, дифавтоматов, реле напряжения, проходных выключателей (см. E01–E05).
+- Нет реле напряжения, проходных выключателей; УЗО только 30 мА, без типов и селективности (см. E01–E05).
 - Нет мобильной раскладки и тач-жестов.
 - При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
 - `report.wires[].currentA` не вычисляется (только `label`).
@@ -243,6 +246,7 @@ v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (
 v4 | 2026-12-17 | C03 | 3.7 формат Level; 3.1 реестр js/modules.js
 v5 | 2026-12-17 | C04 | 3.2 wires cable/core; 3.3 source-метки, ratedV, pairs; 3.4 voltageV, WRONG_VOLTAGE; 3.6 обобщение меток
 v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas:click, palette:pick
+v7 | 2026-12-17 | E01 | rcd, props.fault, 4 кода УЗО (обратно совместимо)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -274,3 +278,4 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 0.0 | 2026-12-17 | claude | F02 | drag за корпус, привязка к сетке 12
 0.0 | 2026-12-17 | claude | F03 | схема каждого уровня и отметка «пройден»; «Сброс» возвращает старт
 0.0 | 2026-12-17 | claude | F04 | N синий и PE жёлто-зелёный и через коробку
+0.0 | 2026-12-17 | claude | E01 | УЗО, дифавтомат, пробой на корпус, уровень 4

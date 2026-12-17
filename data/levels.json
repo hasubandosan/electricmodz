@@ -410,5 +410,120 @@
     }
    ]
   }
+ },
+ {
+  "id": "lvl4",
+  "title": "Розетка под защитой УЗО",
+  "goal": "У прибора в розетке пробой на корпус. Подключите линию так, чтобы УЗО её отключило.",
+  "hint": "Через УЗО идут и фаза, и ноль. PE идёт от ввода прямо в розетку. Кабель 2.5 мм². Затем нажмите «Проверить».",
+  "palette": [
+   "rcd2p",
+   "rcbo",
+   "breaker1p",
+   "socket"
+  ],
+  "start": {
+   "components": [
+    {
+     "id": "s",
+     "type": "source",
+     "x": 40,
+     "y": 120,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "b",
+     "type": "breaker1p",
+     "x": 200,
+     "y": 100,
+     "props": {
+      "rating": 16,
+      "curve": "B",
+      "poles": 1
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "r",
+     "type": "rcd2p",
+     "x": 340,
+     "y": 100,
+     "props": {},
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "so",
+     "type": "socket",
+     "x": 500,
+     "y": 120,
+     "props": {
+      "powerW": 2000,
+      "fault": true
+     },
+     "state": {}
+    }
+   ],
+   "wires": [
+    {
+     "id": "w1",
+     "from": {
+      "c": "s",
+      "t": "L"
+     },
+     "to": {
+      "c": "b",
+      "t": "in"
+     },
+     "color": "brown",
+     "section": 2.5
+    }
+   ]
+  },
+  "pass": {
+   "require": [
+    "LEAK_TRIP"
+   ],
+   "strict": true,
+   "minSection": 2.5
+  },
+  "solution": {
+   "add": [
+    {
+     "a": "b.out",
+     "b": "r.in_l",
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "a": "s.N",
+     "b": "r.in_n",
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "a": "r.out_l",
+     "b": "so.L",
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "a": "r.out_n",
+     "b": "so.N",
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "a": "s.PE",
+     "b": "so.PE",
+     "color": "yellowgreen",
+     "section": 2.5
+    }
+   ]
+  }
  }
 ]

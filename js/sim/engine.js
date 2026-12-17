@@ -5,6 +5,7 @@ import { loadsOf, summarize } from './loads.js';
 import { shortNodes, shortIssue, loadIssues } from './rules.js';
 import { breakerIssues } from './rules_breaker.js';
 import { peIssues } from './rules_pe.js';
+import { rcdIssues } from './rules_rcd.js';
 
 const report = (issues, loads, tripped, wires) => ({
   ok: issues.every((i) => i.severity === 'ok'), issues, tripped, wires,
@@ -22,7 +23,8 @@ export function run(state, defs) {
     return report([shortIssue(hot)], [], trip, wires);
   }
   const loads = loadsOf(g, R);
-  const issues = [...loadIssues(R, loads), ...breakerIssues(g, loads), ...peIssues(g, R)];
-  const tripped = issues.filter((i) => i.code === 'OVERLOAD').map((i) => i.refs[0]);
+  const issues = [...loadIssues(R, loads), ...breakerIssues(g, loads), ...peIssues(g, R), ...rcdIssues(g, R, defs)];
+  const tripped = issues.flatMap((i) => (i.code === 'OVERLOAD' || i.code === 'RCD_N_BYPASS' ? [i.refs[0]]
+    : i.code === 'LEAK_TRIP' ? i.refs.slice(0, -1) : []));
   return report(issues, loads, tripped, wires);
 }

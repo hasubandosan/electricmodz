@@ -1,7 +1,7 @@
 // Рисует один компонент и его клеммы (DOM-контракт 3.8).
 import { el, termPos } from './svg.js';
 
-const NAME = { source: 'ВВОД', switch: 'ВЫКЛ', lamp: 'ЛАМПА', socket: 'РОЗЕТКА', box: 'КОРОБКА' };
+const NAME = { source: 'ВВОД', switch: 'ВЫКЛ', lamp: 'ЛАМПА', socket: 'РОЗЕТКА', box: 'КОРОБКА', rcd: 'УЗО' };
 
 export function drawComp(layer, c, def, flags) {
   const [w, h] = def.size, P = { ...def.defaults?.props, ...c.props };
@@ -12,10 +12,10 @@ export function drawComp(layer, c, def, flags) {
     el('text', { class: klass, x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle' }, g).textContent = s;
   };
   const box = def.role === 'box';
-  text('label', w / 2, box ? -9 : h / 2 - 7, def.role === 'breaker' ? `${P.rating}A ${P.curve}` : NAME[def.role] ?? def.label);
+  text('label', w / 2, box ? -9 : h / 2 - 7, def.role === 'breaker' ? `${def.rcd ? 'Д ' : ''}${P.rating}A ${P.curve}` : NAME[def.role] ?? def.label);
   const closed = c.state?.closed ?? def.defaults?.state?.closed;
   if (closed !== undefined) text(`state ${closed ? 'closed' : 'open'}`, w / 2, h / 2 + 8, flags.trip ? 'СРАБОТАЛ' : closed ? 'вкл' : 'выкл');
-  else if (P.powerW) text('state', w / 2, h / 2 + 8, `${P.powerW} Вт`);
+  else if (P.powerW) text('state', w / 2, h / 2 + 8, P.fault ? '⚠ пробой' : `${P.powerW} Вт`);
   for (const t of def.terminals) {
     const p = termPos(c, def, t.id);
     el('circle', { class: 'term', cx: t.dx, cy: t.dy, r: 5, 'data-c': c.id, 'data-t': t.id, 'data-x': p.x, 'data-y': p.y }, g);
