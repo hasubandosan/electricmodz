@@ -114,9 +114,9 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | index.html | каркас страницы, 3 колонки | stub | — |
 | css/theme.css | тёмная тема, сетка | stub | — |
 | js/main.js | загрузка data/, подключение модулей | stub | — |
-| js/core/bus.js | EventBus | stub | — |
-| js/core/store.js | CircuitState store + миграции `v` | stub | — |
-| js/core/loader.js | fetch JSON-данных | stub | — |
+| js/core/bus.js | EventBus | ready | T01 |
+| js/core/store.js | CircuitState store + миграции `v` | ready | T01 |
+| js/core/loader.js | fetch JSON-данных | ready | T01 |
 | js/sim/graph.js | union-find, узлы | stub | — |
 | js/sim/labels.js | распространение меток L/N/PE | stub | — |
 | js/sim/rules.js | правила issues | stub | — |
@@ -138,7 +138,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | ID | описание | статус | агент | файлы | зависит от |
 |---|---|---|---|---|---|
 | C01 | Расширение контракта 3.3 (role, size, earth, groups, defaults, options) | done | claude | PROJECT.md | — |
-| T01 | EventBus, store, loader | todo | — | js/core/* | — |
+| T01 | EventBus, store, loader | done | claude | js/core/* | — |
 | T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
 | T03 | components.json (все компоненты MVP) | todo | — | data/components.json | — |
 | T04 | issues.json (тексты ошибок) | todo | — | data/issues.json | — |
@@ -185,3 +185,4 @@ v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, optio
 --- | --- | --- | --- | ---
 0.0 | 2026-12-17 | claude | init | создан PROJECT.md: архитектура, контракты, доска T01–T16, E01–E05
 0.0 | 2026-12-17 | claude | C01 | контракт 3.3 v2, обратно совместимо
+0.0 | 2026-12-17 | claude | T01 | EventBus, store с migrate(v), loader
