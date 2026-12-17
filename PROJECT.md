@@ -94,6 +94,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 
 Расширение v9: `behavior.kind` = `changeover` с `positions` (два набора пар, `state.closed` выбирает), `short` (подпись); коды `TWO_WAY_OK`, `THREE_WAY_OK`.
 
+Расширение v12 (аварии): необязательное `wires[].broken` (провод не проводит); `run(state, defs, { touch: {kind: 'comp'|'wire', id} })` добавляет результат касания первым в `issues`; коды `WIRE_BROKEN`, `NEUTRAL_BREAK`, `TOUCH_RCD`, `TOUCH_SHOCK`, `TOUCH_SAFE`. `sim:run` принимает `{touch?}`. Касание не хранится в состоянии.
+
 ### 3.5 События EventBus
 | событие | payload | кто шлёт |
 |---|---|---|
@@ -192,6 +194,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | ready | T15 |
 | js/ui/toggle.js | переключение в симуляции | ready | T16 |
 | js/sim/rules_rcd.js | УЗО и пробой на корпус | ready | E01 |
+| js/sim/rules_faults.js | обрывы и касание | ready | E10 |
+| tests/faults.test.mjs | тесты обрывов и касания | ready | E10 |
 | data/components.json | описание компонентов | ready | T03 |
 | data/levels.json | 3 уровня MVP | ready | T05 |
 | js/sim/levelcheck.js | check(level,state,report) | ready | T05 |
@@ -240,11 +244,13 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | E09 | Блок «Сеть и аварии» | done | claude | js/ui/mains.js, console.js, index.html, js/modules.js, css/theme.css | E02 |
 | U01 | История действий: Ctrl+Z / Ctrl+Y и кнопки отмены | done | claude | js/ui/history.js, js/ui/undo_stack.js, js/ui/drag.js, js/modules.js, css/theme.css, tests/history.test.mjs | E03 |
 | U02 | Управление: колёсико удаляет, меню (ПКМ / долгое нажатие), двойной клик переключает, режим удаления | done | claude | js/ui/{gestures,erase,menu,wiring,toggle,drag,canvas}.js, js/modules.js, css/* | U01 |
-| E10 | Аварии на элементах: пробой, касание человека, обрыв провода и нуля | todo | — | js/sim/*, js/ui/menu.js | U02 |
+| E10 | Аварии на элементах: пробой, касание человека, обрыв провода и нуля | done | claude | js/sim/{rules_faults,engine,graph,severity}.js, js/ui/{menu,console,render,simrun}.js, data/issues.json, css/scene.css, tests/faults.test.mjs | U02 |
 | U03 | Мобильная раскладка, масштаб двумя пальцами | todo | — | css/theme.css, js/ui/canvas.js | U02 |
 
 ## 6. Ограничения и известные баги
 - Медь, постоянные значения мощности; нагрузки симметричны, перекос фаз и ток в N не считаются; 4P-автомата нет.
+- Касание: человек стоит на земле и касается одного проводника или корпуса; сопротивление тела и пола не учитывается, заземлённый корпус считается безопасным.
+- Обрыв общего нуля в 3 фазах не считает перекос напряжений; кнопка «Обрыв нуля» в блоке сети по-прежнему просто подаёт 380 В.
 - Нет учёта длины кабеля и падения напряжения.
 - Срабатывание автомата упрощено (по номиналу и B/C, без времятоковой кривой).
 - УЗО только 30 мА, без типов и селективности (см. E01–E05).
@@ -273,6 +279,7 @@ v8 | 2026-12-17 | E02 | state.mains, реле напряжения, 5 кодов
 v9 | 2026-12-17 | E03 | changeover, short, 2 кода (обратно совместимо)
 v10 | 2026-12-17 | U01 | 3.5: события history:begin / history:end (обратно совместимо)
 v11 | 2026-12-17 | U02 | 3.5: menu:open, component:remove, wire:cancel, erase:mode; component:toggle работает и вне симуляции
+v12 | 2026-12-17 | E10 | wires[].broken, run(..., {touch}), 5 кодов (обратно совместимо)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -310,3 +317,4 @@ v11 | 2026-12-17 | U02 | 3.5: menu:open, component:remove, wire:cancel, erase:mo
 0.0 | 2026-12-17 | claude | E03 | проходной и перекрёстный, уровни 6 и 7; в доске задачи U01-U03, E10
 0.0 | 2026-12-17 | claude | U01 | отмена и повтор: кнопки, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z; перетаскивание одним шагом; «Сброс» тоже отменяется
 0.0 | 2026-12-17 | claude | U02 | колёсико удаляет; ПКМ и долгое нажатие открывают меню; двойной клик/тап переключает; режим «Удаление»; порог сдвига в drag
+0.0 | 2026-12-17 | claude | E10 | из меню: пробой на корпус, обрыв провода и нуля, касание корпуса и провода

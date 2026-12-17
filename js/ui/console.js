@@ -22,9 +22,11 @@ export default {
       if (!report) return idle();
       const s = state.get(), level = data.levels.find((l) => l.id === s.levelId);
       const { passed, reasons } = check(level, s, report);
-      box.replaceChildren(make('p', passed ? 'verdict ok' : 'verdict error',
+      // Касание — разовая проба, а не проверка уровня.
+      const touch = report.issues.some((i) => i.code.startsWith('TOUCH_'));
+      box.replaceChildren(touch ? make('p', 'verdict', 'Проверка касанием') : make('p', passed ? 'verdict ok' : 'verdict error',
         reasons.includes('MAINS') ? '⚡ Аварийный режим сети' : passed ? '✔ Уровень пройден' : '✖ Уровень не пройден'));
-      for (const r of reasons) {
+      for (const r of touch ? [] : reasons) {
         const text = need(level, r);
         if (text) box.append(make('p', 'need', text));
       }
@@ -34,7 +36,7 @@ export default {
       for (const i of report.issues) {
         const t = data.issues[i.code], item = make('section', 'issue', '');
         item.append(make('h3', i.severity, t.title), make('p', '', t.explain));
-        if (i.severity !== 'ok') item.append(make('p', 'hint', `Как исправить: ${t.fix}`));
+        if (i.severity !== 'ok' && t.fix) item.append(make('p', 'hint', `Как исправить: ${t.fix}`));
         box.append(item);
       }
     });

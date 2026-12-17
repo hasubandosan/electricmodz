@@ -7,6 +7,7 @@ import { breakerIssues } from './rules_breaker.js';
 import { peIssues } from './rules_pe.js';
 import { rcdIssues } from './rules_rcd.js';
 import { multiwayIssues } from './rules_multiway.js';
+import { breakIssues, touchIssue } from './rules_faults.js';
 import { relays, voltageIssues, mainsOf, NOMINAL } from './rules_voltage.js';
 
 const report = (issues, loads, tripped, wires) => ({
@@ -14,7 +15,7 @@ const report = (issues, loads, tripped, wires) => ({
   loads: summarize(loads),
 });
 
-export function run(input, defs) {
+export function run(input, defs, { touch } = {}) {
   const { state, issues: relayIssues, on } = relays(input, defs), k = mainsOf(input) / NOMINAL;
   const g = buildGraph(state, defs), R = computeReach(g);
   const label = (w) => Object.keys(R).find((l) => R[l].wiring.has(key(w.from.c, w.from.t))) ?? null;
@@ -30,8 +31,12 @@ export function run(input, defs) {
     currentA: l.currentA * k, volts: Math.round(l.volts * k) }));
   const issues = [...loadIssues(R, loads), ...breakerIssues(g, loads), ...peIssues(g, R), ...rcdIssues(g, R, defs),
     ...relayIssues, ...voltageIssues(state, defs, loads, on),
-    ...multiwayIssues(state, defs, loads)];
+    ...multiwayIssues(state, defs, loads), ...breakIssues(g, R, defs)];
+  if (touch) {
+    const off = issues.filter((i) => i.code === 'LEAK_TRIP').flatMap((i) => i.refs.slice(0, -1));
+    issues.unshift(touchIssue(g, defs, touch, off, mainsOf(input)));
+  }
   const tripped = issues.flatMap((i) => (i.code === 'OVERLOAD' || i.code === 'RCD_N_BYPASS' ? [i.refs[0]]
-    : i.code === 'RELAY_TRIP' ? [i.refs[0]] : i.code === 'LEAK_TRIP' ? i.refs.slice(0, -1) : []));
+    : i.code === 'RELAY_TRIP' ? [i.refs[0]] : ['LEAK_TRIP', 'TOUCH_RCD'].includes(i.code) ? i.refs.slice(0, -1) : []));
   return report(issues, loads, tripped, wires);
 }
