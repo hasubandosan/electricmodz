@@ -34,3 +34,4 @@ select { background: #1f2a37; color: var(--text); border: 1px solid var(--line);
 .issue { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
 .issue h3 { font-size: 13px; margin: 0; }
 .issue p { margin: 4px 0; }
+.item.passed::after { content: ' ✔'; color: var(--ok); }
