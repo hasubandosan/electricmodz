@@ -1,13 +1,18 @@
 // Рисует один компонент и его клеммы (DOM-контракт 3.8).
 import { el, termPos } from './svg.js';
+import { sizeOf } from './din.js';
 
 const NAME = { source: 'ВВОД', switch: 'ВЫКЛ', lamp: 'ЛАМПА', socket: 'РОЗЕТКА', box: 'КОРОБКА', rcd: 'УЗО', relay: 'РЕЛЕ U' };
 
 export function drawComp(layer, c, def, flags) {
-  const [w, h] = def.size, P = { ...def.defaults?.props, ...c.props };
+  const [w, h] = sizeOf(c, def), P = { ...def.defaults?.props, ...c.props };
   const cls = ['comp', def.role, ...Object.keys(flags).filter((k) => flags[k])].join(' ');
   const g = el('g', { class: cls, 'data-id': c.id, transform: `translate(${c.x} ${c.y})` }, layer);
-  el('rect', { class: 'body', width: w, height: h, rx: 6 }, g);
+  el('rect', { class: 'body', width: w, height: h, rx: def.role === 'rail' ? 3 : 6 }, g);
+  if (def.role === 'rail') { // монтажные прорези вдоль рейки
+    for (let x = 24; x < w - 24; x += 24) el('rect', { class: 'slot', x, y: h / 2 - 3, width: 14, height: 6, rx: 3 }, g);
+    return;
+  }
   const text = (klass, x, y, s, anchor = 'middle') => {
     el('text', { class: klass, x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle' }, g).textContent = s;
   };

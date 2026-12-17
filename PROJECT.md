@@ -81,6 +81,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 Расширения v5: у `source` метки = id его клемм (`L,N,PE` или `L1,L2,L3,N,PE`); у `load` несколько `pairs` = несколько ветвей (мощность делится поровну), `ratedV` (по умолчанию 230).
 Расширения v2 (необязательные поля, обратно совместимы): `role` (`switch|breaker|lamp|socket|source|box`), `size` [w,h], `earth` (id клеммы PE у `load`), `groups` (у `bus`: массивы клемм, по умолчанию все клеммы = одна группа), `defaults` {props,state}, `options` (допустимые значения props для инспектора).
 
+Расширение v16 (DIN-рейка, E04; необязательные поля, движок их не видит): компонент `din` с `role: rail`, `behavior.kind: none` (без клемм); `stretch` `{prop, base, per}`: ширина = `base + per * props[prop]` (у рейки `props.modules` — длина в местах 1P, `options` 4…16); у модульных аппаратов (автоматы, УЗО, реле) `din: true`. Аппарат «сидит на рейке», когда его центр по высоте лежит на линии рейки, а сам он целиком между её краями с полями 16; отдельного поля в состоянии нет, посадка вычисляется по координатам.
+
 ### 3.4 report (результат `SimulationEngine.run(state, defs) -> report`, defs = data/components.json)
 ```json
 {
@@ -177,6 +179,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - DOM: `g.comp[data-id]` (+ классы роли и `selected bad on trip`); `circle.term[data-c][data-t][data-x][data-y]` (x, y = мировые координаты клеммы); `path.wire[data-id]`; `path.hit[data-id]` (невидимая область клика провода).
 - Хелперы `js/ui/svg.js` (не модуль): `el(tag, attrs, parent)`, `termPos(comp, def, tid) -> {x, y, ux, uy}`, `wirePath(a, b)`.
 - Кабели (v15): `g#layer-cables` над компонентами (оболочка `path.sheath`, жилы `path.core`, ручки `path.chit[data-part=body]`, `circle.cend[data-end]`, `circle.cbend[data-i]`, `circle.ctip[data-end][data-core]`), группа `g.cable[data-id]`. `g#layer-flow` лежит над кабелями. `g#layer-cable-ui` — превью прокладки и перетаскивания. Жилы-провода (`wires[].cable`) `render` не рисует.
+- Рейки (E04) `render` рисует первыми, под остальными компонентами: `g.comp.rail` с прорезями `rect.slot`. `js/ui/din.js` (не модуль): `sizeOf(c, def)`, `mountedOn(state, defs, rail)`, `seat(state, defs, c, x, y)`; используют drag, place и render_comp.
 - Для отладки `window.__ctx` = ctx.
 
 ## 4. Карта модулей
@@ -219,7 +222,9 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/sim/rules_rcd.js | УЗО и пробой на корпус | ready | E01 |
 | js/sim/rules_faults.js | обрывы и касание | ready | E10 |
 | js/sim/flow.js | токи и направление по проводам | ready | E11 |
-| js/core/cables.js | модель кабелей: типы, addCable, sync (жилы → провода), изгибы | ready | E06 | Кабели: жилы по краям, подключение жил к клеммам по одной (и несколько в один узел), точки изгиба, гильза | done | claude | js/core/{cables,store}.js, js/ui/{cable,cable_geo,cable_lay,cable_drag,cable_menu,gestures,menu,erase,wiring,render,flow,inspector,palette,levels,undo_stack,fit}.js, js/modules.js, data/components.json, index.html, css/{scene,mobile}.css, tests/cables.test.mjs | C04, T10 |
+| js/core/cables.js | модель кабелей: типы, addCable, sync (жилы → провода), изгибы | ready | E06 |
+| js/ui/din.js | DIN-рейка: размер, посадка аппаратов, что стоит на рейке (не модуль) | ready | E04 |
+| tests/din.test.mjs | тесты рейки: размер, посадка, нахлёст, mountedOn, движок | ready | E04 |
 | js/ui/cable_geo.js | геометрия: оболочка, веер жил, путь жилы (не модуль) | ready | E06 |
 | js/ui/cable.js | отрисовка кабелей и ручек | ready | E06 |
 | js/ui/cable_lay.js | кнопки типов, прокладка кликами, изгибы | ready | E06 |
@@ -273,16 +278,19 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | E01 | УЗО и дифавтоматы | done | claude | js/sim/rules_rcd.js, js/sim/*, data/*, js/ui/*, tests/rcd.test.mjs | T07 |
 | E02 | Реле напряжения | done | claude | js/sim/*, data/*, js/ui/*, tests/voltage.test.mjs | T07 |
 | E03 | Проходные и перекрёстные выключатели | done | claude | js/sim/*, data/*, js/ui/render_comp.js, tests/multiway.test.mjs | T07 |
-| E04 | DIN-рейка щитка | todo | — | js/ui/din.js | T09 |
-| E05 | Уровни щитка (квартирный щит) | todo | — | data/levels_panel.json | E01, E04 |
+| E04 | DIN-рейка щитка: модульные аппараты садятся на рейку, рейка носит их с собой | done | claude | js/ui/{din,drag,place,render,render_comp,palette,inspector}.js, data/components.json, css/scene.css, tests/din.test.mjs | T09 |
+| E05 | Уровни щитка (квартирный щит) | todo (отложено: приоритет у песочницы) | — | data/levels_panel.json | E01, E04 |
 | E06 | Многожильный кабель в интерфейсе (жилы L/N/PE, ответвление в коробке) | todo | — | js/ui/cable.js | C04, T10 |
 | E07 | Движок: метки источника, 2/3 фазы, 3P-автомат, WRONG_VOLTAGE | done | claude | js/sim/*, data/components.json, data/issues.json, tests/phases.test.mjs | C04, T07 |
-| E08 | Уровни: кабель и трёхфазное подключение | todo | — | data/levels_3ph.json | E06, E07 |
+| E08 | Уровни: кабель и трёхфазное подключение | todo (отложено: приоритет у песочницы) | — | data/levels_3ph.json | E06, E07 |
 | E09 | Блок «Сеть и аварии» | done | claude | js/ui/mains.js, console.js, index.html, js/modules.js, css/theme.css | E02 |
 | U01 | История действий: Ctrl+Z / Ctrl+Y и кнопки отмены | done | claude | js/ui/history.js, js/ui/undo_stack.js, js/ui/drag.js, js/modules.js, css/theme.css, tests/history.test.mjs | E03 |
 | U02 | Управление: колёсико удаляет, меню (ПКМ / долгое нажатие), двойной клик переключает, режим удаления | done | claude | js/ui/{gestures,erase,menu,wiring,toggle,drag,canvas}.js, js/modules.js, css/* | U01 |
 | E10 | Аварии на элементах: пробой, касание человека, обрыв провода и нуля | done | claude | js/sim/{rules_faults,engine,graph,severity}.js, js/ui/{menu,console,render,simrun}.js, data/issues.json, css/scene.css, tests/faults.test.mjs | U02 |
 | U03 | Мобильная раскладка, масштаб двумя пальцами | done | claude | css/mobile.css, js/ui/{mobile,pinch,fit,canvas,drag,gestures,menu}.js, index.html, js/modules.js | U02 |
+| S01 | Песочница: уровень без цели, все компоненты в палитре, свободная схема без проверки «пройден» | todo | — | data/levels.json, js/ui/{levels,console}.js | E04 |
+| S02 | Реальные нагрузки: мощность из списка приборов (лампа, чайник, обогреватель, плита), значения в инспекторе | todo | — | data/components.json, js/ui/inspector.js | S01 |
+| S03 | Расчёт жил: ток, мощность и допустимый ток по сечению в подсказке и инспекторе кабеля | todo | — | js/sim/*, js/ui/{inspector,cable}.js | S01 |
 | E11 | Анимация тока: бегущие точки, скорость = ток, густота и яркость = напряжение | done | claude | js/sim/{flow,engine,graph}.js, js/ui/{flow,render}.js, js/modules.js, css/scene.css, tests/flow.test.mjs | E10, U03 |
 
 ## 6. Ограничения и известные баги
@@ -296,6 +304,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - История отмены живёт до перезагрузки страницы (до 100 шагов на уровень); напряжение сети в неё не входит.
 - При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
 - Кабели (E06): создание одиночных проводов в интерфейсе отключено (`PLAIN = false` в `js/ui/wiring.js`); одиночные провода остаются только в стартовых схемах уровней и старых сохранениях, их можно удалять. Одно сечение на весь кабель. Кабели не огибают компоненты и не считают длину (падения напряжения нет). Жилы, у которых не подключены оба конца, движок не видит.
+- DIN-рейка (E04): только для модульных аппаратов (`din: true`); посадка по сетке 10 и без нахлёста, если места нет, аппарат остаётся там, где его отпустили. Рейка не огибает компоненты и не знает про щиток (корпус, шины, клеммники PE/N пока нет). Удаление рейки аппараты не трогает.
 - Ток по проводам (E11) считается суперпозицией по кратчайшему пути: для сетей-деревьев (бытовая разводка) точно, для петель и параллельных проводов между одними клеммами приближённо. Направление условное (L → N), реальный переменный ток меняет знак. При КЗ и утечке на корпус ток по проводам не анимируется. Падения напряжения на проводах нет: «напор» на всей фазе одинаков, на N и PE равен 0.
 - Анимация проверена тестами движка; в браузере смотреть вручную (чек-лист, раздел 7).
 
@@ -323,6 +332,7 @@ v12 | 2026-12-17 | E10 | wires[].broken, run(..., {touch}), 5 кодов (обр
 v13 | 2026-12-17 | U03 | 3.5: pinch:start, view:zoom, view:set, panel:open (обратно совместимо)
 v14 | 2026-12-17 | E11 | 3.4: wires[].currentA, dir, voltageV (обратно совместимо; currentA возвращён после v3)
 v15 | 2026-12-17 | E06 | 3.2: cables[] (концы, изгибы, link жил к клеммам), sync -> wires; 3.5: cable:pick, cable:laid, cable:remove, menu:items, menu:open с part; 3.8: слои кабелей (обратно совместимо)
+v16 | 2026-12-17 | E04 | 3.3: компонент `din` (role rail, behavior none, stretch), `din: true` у модульных аппаратов; 3.8: порядок слоёв и din.js (обратно совместимо)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -364,3 +374,4 @@ v15 | 2026-12-17 | E06 | 3.2: cables[] (концы, изгибы, link жил к
 0.0 | 2026-12-17 | claude | U03 | мобильная раскладка с вкладками, масштаб двумя пальцами, «вся схема», крупнее зоны клемм
 0.0 | 2026-12-17 | claude | E11 | токи по проводам в движке; бегущие точки по проводам: скорость = ток, густота и яркость = напряжение, красные при аварии; кнопка «Анимация»; ток в подсказке провода
 0.0 | 2026-12-17 | claude | E06 | кабели вместо проводов: тип и сечение, трасса с изгибами (клики при прокладке, ПКМ «Добавить изгиб»), веер жил на концах, жилы к клеммам по одной и по несколько в один узел, гильза, перетаскивание кабеля/концов/изгибов, обрыв и касание жилы, анимация тока по жилам
+0.0 | 2026-12-17 | claude | E04 | DIN-рейка (длина 4–16 мест): автомат/УЗО/реле садятся на неё при размещении и перетаскивании, встают вплотную без нахлёста, рейка при перетаскивании везёт аппараты; в палитре рейка появляется рядом с автоматом; в доске S01–S03 (песочница), E05/E08 отложены

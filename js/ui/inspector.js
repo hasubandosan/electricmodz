@@ -3,7 +3,7 @@ import { TYPES, SECTIONS, sync } from '../core/cables.js';
 
 const COLORS = { brown: 'коричневый', red: 'красный', black: 'чёрный', blue: 'синий',
   yellowgreen: 'жёлто-зелёный', white: 'белый', orange: 'оранжевый' };
-const NAMES = { rating: 'Номинал, А', curve: 'Характеристика', powerW: 'Мощность, Вт', fault: 'Пробой на корпус', umax: 'Отключать выше, В', umin: 'Отключать ниже, В' };
+const NAMES = { rating: 'Номинал, А', curve: 'Характеристика', powerW: 'Мощность, Вт', fault: 'Пробой на корпус', umax: 'Отключать выше, В', umin: 'Отключать ниже, В', modules: 'Длина, мест 1P' };
 const make = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
 
 export default {

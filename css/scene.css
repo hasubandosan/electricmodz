@@ -41,3 +41,6 @@
 .cable-pre { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 6 4; pointer-events: none; }
 .term-hot { fill: none; stroke: var(--accent); stroke-width: 3; pointer-events: none; }
 #field.laying { cursor: crosshair; }
+/* E04: DIN-рейка */
+.comp.rail .body { fill: #8d99a8; stroke: #5d6b7b; }
+.comp.rail .slot { fill: #1b2430; pointer-events: none; }

@@ -314,7 +314,8 @@
     "B",
     "C"
    ]
-  }
+  },
+  "din": true
  },
  {
   "id": "breaker2p",
@@ -381,7 +382,8 @@
     "B",
     "C"
    ]
-  }
+  },
+  "din": true
  },
  {
   "id": "source2",
@@ -535,7 +537,8 @@
     "B",
     "C"
    ]
-  }
+  },
+  "din": true
  },
  {
   "id": "socket3p",
@@ -712,7 +715,8 @@
     "closed": true
    }
   },
-  "rcd": true
+  "rcd": true,
+  "din": true
  },
  {
   "id": "rcbo",
@@ -780,7 +784,8 @@
     "C"
    ]
   },
-  "rcd": true
+  "rcd": true,
+  "din": true
  },
  {
   "id": "vrelay",
@@ -845,7 +850,8 @@
     180,
     190
    ]
-  }
+  },
+  "din": true
  },
  {
   "id": "switch2w",
@@ -993,6 +999,40 @@
   ],
   "behavior": {
    "kind": "bus"
+  }
+ },
+ {
+  "id": "din",
+  "label": "DIN-рейка",
+  "role": "rail",
+  "size": [
+   352,
+   24
+  ],
+  "stretch": {
+   "prop": "modules",
+   "base": 32,
+   "per": 40
+  },
+  "terminals": [],
+  "behavior": {
+   "kind": "none"
+  },
+  "defaults": {
+   "props": {
+    "modules": 8
+   },
+   "state": {}
+  },
+  "options": {
+   "modules": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    16
+   ]
   }
  }
 ]

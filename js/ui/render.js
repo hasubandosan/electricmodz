@@ -17,7 +17,8 @@ export default {
       const on = new Set((report?.loads ?? []).filter((l) => l.powered).map((l) => l.id));
       const trip = new Set(report?.tripped ?? []);
       const amps = new Map((report?.wires ?? []).map((x) => [x.id, x.currentA]));
-      for (const c of s.components) {
+      const rail = (c) => defs[c.type].role === 'rail';
+      for (const c of [...s.components].sort((a, b) => rail(b) - rail(a))) {
         drawComp(lc, c, defs[c.type], { selected: c.id === sel, bad: bad.has(c.id), on: on.has(c.id), trip: trip.has(c.id) });
       }
       for (const w of s.wires) {

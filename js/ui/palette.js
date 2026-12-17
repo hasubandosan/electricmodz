@@ -15,7 +15,9 @@ export default {
     }));
     bus.on('level:loaded', ({ level }) => {
       bus.emit('palette:pick', { type: null });
-      show(level.palette.includes('jbox') ? [...level.palette, 'splice'] : level.palette); // гильза рядом с коробкой
+      const extra = Object.entries({ jbox: 'splice', breaker1p: 'din' }) // гильза рядом с коробкой, рейка рядом с автоматом
+        .filter(([has, add]) => level.palette.includes(has) && !level.palette.includes(add)).map(([, add]) => add);
+      show([...level.palette, ...extra]);
     });
     bus.on('palette:pick', ({ type }) => {
       pick = type;
