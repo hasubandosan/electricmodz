@@ -39,4 +39,6 @@ export default [
   'ui/mobile',           // U03
 
   'ui/fit',              // U03
+
+  'ui/flow',             // E11
 ];

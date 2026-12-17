@@ -21,3 +21,8 @@
 @media (pointer: coarse) { .hit { stroke-width: 22; } }
 .wire.broken { stroke-dasharray: 10 8; }
 .cut { fill: var(--bad); font: 700 18px system-ui, sans-serif; pointer-events: none; }
+/* E11: анимация тока */
+.flow { fill: none; stroke: #ffe27a; stroke-linecap: round; animation: flow var(--dur, 1s) linear infinite; }
+.flow.hot { stroke: #ff7a45; }
+@keyframes flow { to { stroke-dashoffset: calc(var(--p) * var(--s)); } }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }

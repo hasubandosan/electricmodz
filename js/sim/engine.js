@@ -8,6 +8,7 @@ import { peIssues } from './rules_pe.js';
 import { rcdIssues } from './rules_rcd.js';
 import { multiwayIssues } from './rules_multiway.js';
 import { breakIssues, touchIssue } from './rules_faults.js';
+import { flowWires } from './flow.js';
 import { relays, voltageIssues, mainsOf, NOMINAL } from './rules_voltage.js';
 
 const report = (issues, loads, tripped, wires) => ({
@@ -38,5 +39,5 @@ export function run(input, defs, { touch } = {}) {
   }
   const tripped = issues.flatMap((i) => (i.code === 'OVERLOAD' || i.code === 'RCD_N_BYPASS' ? [i.refs[0]]
     : i.code === 'RELAY_TRIP' ? [i.refs[0]] : ['LEAK_TRIP', 'TOUCH_RCD'].includes(i.code) ? i.refs.slice(0, -1) : []));
-  return report(issues, loads, tripped, wires);
+  return report(issues, loads, tripped, flowWires(g, R, wires, loads, new Set(tripped), mainsOf(input)));
 }

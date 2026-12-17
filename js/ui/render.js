@@ -16,6 +16,7 @@ export default {
       const bad = new Set((report?.issues ?? []).filter((i) => i.severity !== 'ok').flatMap((i) => i.refs));
       const on = new Set((report?.loads ?? []).filter((l) => l.powered).map((l) => l.id));
       const trip = new Set(report?.tripped ?? []);
+      const amps = new Map((report?.wires ?? []).map((x) => [x.id, x.currentA]));
       for (const c of s.components) {
         drawComp(lc, c, defs[c.type], { selected: c.id === sel, bad: bad.has(c.id), on: on.has(c.id), trip: trip.has(c.id) });
       }
@@ -26,7 +27,7 @@ export default {
         const style = `stroke:var(--w-${w.color});stroke-width:${WIDTH[w.section] ?? 2}`;
         el('path', { class: `wire${w.broken ? ' broken' : ''}${bad.has(w.id) ? ' bad' : ''}${w.id === sel ? ' selected' : ''}`, d, style, 'data-id': w.id }, lw);
         const hit = el('path', { class: 'hit', d, 'data-id': w.id }, lw);
-        el('title', {}, hit).textContent = `${w.color}, ${w.section} мм²${w.broken ? ', обрыв' : ''}`;
+        el('title', {}, hit).textContent = `${w.color}, ${w.section} мм²${w.broken ? ', обрыв' : ''}${amps.get(w.id) ? `, ${amps.get(w.id)} А` : ''}`;
         if (w.broken) {
           const m = hit.getPointAtLength(hit.getTotalLength() / 2);
           el('text', { class: 'cut', x: m.x, y: m.y, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, lw).textContent = '✕';
