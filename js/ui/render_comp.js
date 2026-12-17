@@ -11,13 +11,16 @@ export function drawComp(layer, c, def, flags) {
   const text = (klass, x, y, s, anchor = 'middle') => {
     el('text', { class: klass, x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle' }, g).textContent = s;
   };
-  text('label', w / 2, h / 2 - 7, def.role === 'breaker' ? `${P.rating}A ${P.curve}` : NAME[def.role] ?? def.label);
+  const box = def.role === 'box';
+  text('label', w / 2, box ? -9 : h / 2 - 7, def.role === 'breaker' ? `${P.rating}A ${P.curve}` : NAME[def.role] ?? def.label);
   const closed = c.state?.closed ?? def.defaults?.state?.closed;
   if (closed !== undefined) text(`state ${closed ? 'closed' : 'open'}`, w / 2, h / 2 + 8, flags.trip ? 'СРАБОТАЛ' : closed ? 'вкл' : 'выкл');
   else if (P.powerW) text('state', w / 2, h / 2 + 8, `${P.powerW} Вт`);
   for (const t of def.terminals) {
     const p = termPos(c, def, t.id);
     el('circle', { class: 'term', cx: t.dx, cy: t.dy, r: 5, 'data-c': c.id, 'data-t': t.id, 'data-x': p.x, 'data-y': p.y }, g);
-    text('tname', t.dx - p.ux * 11, t.dy - p.uy * 11, t.id, p.ux < 0 ? 'start' : p.ux > 0 ? 'end' : 'middle');
+    // В коробке клеммы стоят сеткой: подпись всегда под клеммой.
+    if (box) text('tname', t.dx, t.dy + 11, t.id);
+    else text('tname', t.dx - p.ux * 11, t.dy - p.uy * 11, t.id, p.ux < 0 ? 'start' : p.ux > 0 ? 'end' : 'middle');
   }
 }
