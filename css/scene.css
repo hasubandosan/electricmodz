@@ -17,3 +17,5 @@
 .preview { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
 .wire.selected { filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 2px var(--accent)); }
 .comp .body { cursor: move; }
+#field.erase .comp .body, #field.erase .term, #field.erase .hit { cursor: not-allowed; }
+@media (pointer: coarse) { .hit { stroke-width: 22; } }

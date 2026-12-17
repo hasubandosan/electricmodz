@@ -38,11 +38,12 @@ export default {
     svg.addEventListener('pointerup', (e) => {
       const d = drag;
       drag = null;
-      if (!d || d.moved) return;
+      if (!d || d.moved || e.button !== 0) return;
       const p = local(e);
       bus.emit('canvas:click', { x: (p.x - view.x) / view.k, y: (p.y - view.y) / view.k });
       bus.emit('component:select', { id: null });
     });
+    svg.addEventListener('pointercancel', () => { drag = null; });
     bus.on('reset', () => { view.x = view.y = 0; view.k = 1; apply(); });
     apply();
   },

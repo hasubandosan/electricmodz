@@ -14,7 +14,7 @@ aside { background: var(--panel); overflow: auto; padding: 12px; }
 #stage { grid-area: stage; position: relative; overflow: hidden; background-color: var(--bg);
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 24px 24px; }
-#field { width: 100%; height: 100%; display: block; }
+#field { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 8px; }
 button { background: #1f2a37; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
 button:hover { border-color: var(--accent); }
@@ -37,3 +37,8 @@ select { background: #1f2a37; color: var(--text); border: 1px solid var(--line);
 .issue p { margin: 4px 0; }
 .item.passed::after { content: ' ✔'; color: var(--ok); }
 #mains { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+.menu { position: fixed; z-index: 10; display: flex; flex-direction: column; min-width: 160px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px #0008; }
+.menu[hidden] { display: none; }
+.menu button { text-align: left; border-color: transparent; background: none; padding: 10px 12px; }
+.menu button:hover, .menu button:focus-visible { border-color: var(--accent); }
+button.danger-on { background: #3b1215; border-color: var(--bad); }

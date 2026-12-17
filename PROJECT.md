@@ -106,7 +106,11 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `wire:created` | `{from, to}` | инструмент провода |
 | `wire:remove` | `{id}` | канвас |
 | `component:select` | `{id \| null}` | render, канвас |
-| `component:toggle` | `{id}` | канвас (в симуляции) |
+| `component:toggle` | `{id}` | toggle (клик в симуляции), gestures (двойной клик/тап), menu |
+| `menu:open` | `{id, kind: comp\|wire, x, y}` | gestures (x, y — экранные) |
+| `component:remove` | `{id}` | gestures, menu |
+| `wire:cancel` | `{}` | gestures, erase |
+| `erase:mode` | `{on}` | erase |
 | `sim:run` | `{}` | кнопка «Проверить» |
 | `sim:report` | `{report}` | sim-runner |
 | `reset` | `{}` | кнопка «Сброс» |
@@ -176,7 +180,10 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/render.js | отрисовка компонентов и проводов | ready | T09 |
 | js/ui/render_comp.js | отрисовка одного компонента и клемм | ready | T09 |
 | css/scene.css | стили схемы | ready | T09 |
-| js/ui/wiring.js | инструмент провода, удаление | ready | T10 |
+| js/ui/wiring.js | инструмент провода, удаление провода | ready | T10 |
+| js/ui/gestures.js | колёсико, меню, двойной клик/тап, режим удаления | ready | U02 |
+| js/ui/erase.js | кнопка и режим «Удаление» | ready | U02 |
+| js/ui/menu.js | меню элемента, удаление компонента | ready | U02 |
 | js/ui/palette.js | левая панель компонентов | ready | T11 |
 | js/ui/levels.js | список уровней, цели | ready | T12 |
 | js/ui/inspector.js | правая панель свойств | ready | T13 |
@@ -232,7 +239,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | E08 | Уровни: кабель и трёхфазное подключение | todo | — | data/levels_3ph.json | E06, E07 |
 | E09 | Блок «Сеть и аварии» | done | claude | js/ui/mains.js, console.js, index.html, js/modules.js, css/theme.css | E02 |
 | U01 | История действий: Ctrl+Z / Ctrl+Y и кнопки отмены | done | claude | js/ui/history.js, js/ui/undo_stack.js, js/ui/drag.js, js/modules.js, css/theme.css, tests/history.test.mjs | E03 |
-| U02 | Управление: колёсико удаляет, меню (ПКМ / долгое нажатие), двойной клик переключает, режим удаления | todo | — | js/ui/gestures.js, js/ui/menu.js | U01 |
+| U02 | Управление: колёсико удаляет, меню (ПКМ / долгое нажатие), двойной клик переключает, режим удаления | done | claude | js/ui/{gestures,erase,menu,wiring,toggle,drag,canvas}.js, js/modules.js, css/* | U01 |
 | E10 | Аварии на элементах: пробой, касание человека, обрыв провода и нуля | todo | — | js/sim/*, js/ui/menu.js | U02 |
 | U03 | Мобильная раскладка, масштаб двумя пальцами | todo | — | css/theme.css, js/ui/canvas.js | U02 |
 
@@ -241,7 +248,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - Нет учёта длины кабеля и падения напряжения.
 - Срабатывание автомата упрощено (по номиналу и B/C, без времятоковой кривой).
 - УЗО только 30 мА, без типов и селективности (см. E01–E05).
-- Нет мобильной раскладки и тач-жестов.
+- Нет мобильной раскладки и масштаба двумя пальцами (U03); клеммы мелковаты для пальца.
 - История отмены живёт до перезагрузки страницы (до 100 шагов на уровень); напряжение сети в неё не входит.
 - При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
 - `report.wires[].currentA` не вычисляется (только `label`).
@@ -265,6 +272,7 @@ v7 | 2026-12-17 | E01 | rcd, props.fault, 4 кода УЗО (обратно со
 v8 | 2026-12-17 | E02 | state.mains, реле напряжения, 5 кодов (обратно совместимо)
 v9 | 2026-12-17 | E03 | changeover, short, 2 кода (обратно совместимо)
 v10 | 2026-12-17 | U01 | 3.5: события history:begin / history:end (обратно совместимо)
+v11 | 2026-12-17 | U02 | 3.5: menu:open, component:remove, wire:cancel, erase:mode; component:toggle работает и вне симуляции
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -301,3 +309,4 @@ v10 | 2026-12-17 | U01 | 3.5: события history:begin / history:end (обр
 0.0 | 2026-12-17 | claude | E09 | скачки, просадка, обрыв нуля, отключение питания, пробой на корпус
 0.0 | 2026-12-17 | claude | E03 | проходной и перекрёстный, уровни 6 и 7; в доске задачи U01-U03, E10
 0.0 | 2026-12-17 | claude | U01 | отмена и повтор: кнопки, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z; перетаскивание одним шагом; «Сброс» тоже отменяется
+0.0 | 2026-12-17 | claude | U02 | колёсико удаляет; ПКМ и долгое нажатие открывают меню; двойной клик/тап переключает; режим «Удаление»; порог сдвига в drag

@@ -1,4 +1,4 @@
-// Инструмент провода: клик по двум клеммам; ПКМ удаляет провод или компонент; Esc отменяет.
+// Инструмент провода: клик по двум клеммам; Esc или wire:cancel отменяет.
 import { el, wirePath } from './svg.js';
 import { run } from '../sim/engine.js';
 
@@ -44,21 +44,7 @@ export default {
       const m = $('#viewport').getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
       line.node.setAttribute('d', wirePath({ ...line.p, ux: 0, uy: 0 }, { x: p.x, y: p.y, ux: 0, uy: 0 }));
     });
-    svg.addEventListener('contextmenu', (e) => {
-      e.preventDefault();
-      if (from) return cancel();
-      if (state.get().simulating) return;
-      const wire = e.target.closest('.hit'), comp = e.target.closest('.comp');
-      if (wire) bus.emit('wire:remove', { id: wire.dataset.id });
-      else if (comp) {
-        const { id } = comp.dataset;
-        state.patch((s) => {
-          s.components = s.components.filter((c) => c.id !== id);
-          s.wires = s.wires.filter((w) => w.from.c !== id && w.to.c !== id);
-        });
-        bus.emit('component:select', { id: null });
-      }
-    });
+    bus.on('wire:cancel', cancel);
     bus.on('wire:remove', ({ id }) => state.patch((s) => { s.wires = s.wires.filter((w) => w.id !== id); }));
     bus.on('component:select', ({ id }) => { if (id === null) cancel(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cancel(); });

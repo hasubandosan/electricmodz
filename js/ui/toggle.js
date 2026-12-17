@@ -1,4 +1,4 @@
-// Симуляция: клик по выключателю или автомату переключает его и пересчитывает схему.
+// Переключение выключателя/автомата: событие component:toggle; в симуляции ещё и одиночный клик.
 export default {
   id: 'toggle',
   init({ bus, state, $ }) {
@@ -7,7 +7,7 @@ export default {
         const c = s.components.find((x) => x.id === id);
         if (c?.state?.closed !== undefined) c.state.closed = !c.state.closed;
       });
-      bus.emit('sim:run', {});
+      if (state.get().simulating) bus.emit('sim:run', {});
     });
     $('#layer-comps').addEventListener('click', (e) => {
       const g = e.target.closest('.switch, .breaker, .rcd, .relay');

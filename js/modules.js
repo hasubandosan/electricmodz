@@ -27,4 +27,10 @@ export default [
   'ui/mains',            // E09
 
   'ui/history',          // U01
+
+  'ui/gestures',         // U02
+
+  'ui/erase',            // U02
+
+  'ui/menu',             // U02
 ];
