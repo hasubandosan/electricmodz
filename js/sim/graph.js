@@ -37,7 +37,7 @@ export function bfs(g, seeds, { force = false, noSwitch = false, block = new Set
   while (queue.length) {
     for (const e of g.adj.get(queue.pop()) || []) {
       const ok = e.kind === 'sw' ? !noSwitch && (force || e.closed) : e.kind === 'brk' ? force || e.closed : true;
-      if (!ok || e.id === skip || seen.has(e.to)) continue;
+      if (!ok || (skip?.has ? skip.has(e.id) : e.id !== undefined && e.id === skip) || seen.has(e.to)) continue;
       seen.add(e.to);
       if (!block.has(e.to)) queue.push(e.to);
     }

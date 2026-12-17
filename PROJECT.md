@@ -154,7 +154,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 3. **КЗ:** есть узел с метками L и N одновременно, и на пути нет нагрузки → `SHORT_CIRCUIT`, срабатывает ближайший автомат (по номиналу и характеристике B/C).
 4. **Нагрузка:** для `load` смотрим метки обеих сторон. `{L}`+`{N}` → запитана, ток `I = P / 230`. Нет L или N → `OPEN_CIRCUIT` с указанием, чего не хватает.
 5. **Выключатель в нуле:** L подаётся на нагрузку без контакта, а N только через контакт → `SWITCH_ON_NEUTRAL`.
-6. **Кабель и автомат:** для каждого провода на пути тока: макс. номинал автомата по сечению (1.5→10 А, 2.5→16, 4→25, 6→32). Если `rating` выше → `BREAKER_CABLE_MISMATCH`. Ток нагрузки выше номинала → `OVERLOAD`.
+6. **Кабель и автомат:** для каждого провода на пути тока: макс. номинал автомата по сечению (1.5→10 А, 2.5→16, 4→25, 6→32). Если `rating` выше → `BREAKER_CABLE_MISMATCH` (обход не проходит сквозь другие автоматы: провод за следующим автоматом проверяется по нему, v20). Ток нагрузки выше номинала → `OVERLOAD`.
 7. **PE:** клемма PE розетки без метки PE → `NO_EARTH`; метки L/N на PE-узле → `PE_MIXED`.
 8. Результат собирается в `report` (3.4). Без DOM, без побочных эффектов, без `Date`/`Math.random`.
 
@@ -174,6 +174,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - `check(level, state, report) -> {passed, reasons[]}` (`js/sim/levelcheck.js`, чистая).
 - `require`: коды issues, которые обязаны быть. `strict`: других кодов быть не должно.
 - `props`, `minSection`: доп. условия. `reasons`: `MISSING:<код>`, `UNEXPECTED:<код>`, `PROP:<ref>.<prop>`, `SECTION`.
+- Тест перед `solution` выставляет номиналы из `pass.props` (так игрок меняет их в свойствах).
 - `solution` нужен тестам и подсказке «показать ответ».
 - Песочница (v17): уровень с `sandbox: true` без `pass` и `solution`; `check` для него всегда `{passed: false, reasons: []}`, уровень не отмечается пройденным, консоль пишет «Песочница: свободная схема» и объяснения по issues. Её `palette` = все компоненты `data/components.json` (тест следит за этим), `start` пустой. Песочница первая в списке и открывается при первом запуске; в списке не нумеруется.
 
@@ -253,6 +254,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | data/levels.json | 3 уровня MVP | ready | T05 |
 | js/sim/levelcheck.js | check(level,state,report) | ready | T05 |
 | tests/levels.test.mjs | старт не проходит, solution проходит | ready | T05 |
+| data/levels_panel.json | уровни щитка 8–9 (loader добавляет их к levels) | ready | E05 |
 | data/issues.json | тексты ошибок | ready | T04 |
 | css/mobile.css | раскладка телефона | ready | U03 |
 | js/ui/mobile.js | вкладки панелей, строка итога | ready | U03 |
@@ -297,7 +299,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | E02 | Реле напряжения | done | claude | js/sim/*, data/*, js/ui/*, tests/voltage.test.mjs | T07 |
 | E03 | Проходные и перекрёстные выключатели | done | claude | js/sim/*, data/*, js/ui/render_comp.js, tests/multiway.test.mjs | T07 |
 | E04 | DIN-рейка щитка: модульные аппараты садятся на рейку, рейка носит их с собой | done | claude | js/ui/{din,drag,place,render,render_comp,palette,inspector}.js, data/components.json, css/scene.css, tests/din.test.mjs | T09 |
-| E05 | Уровни щитка (квартирный щит) | todo (отложено: приоритет у песочницы) | — | data/levels_panel.json | E01, E04 |
+| E05 | Уровни щитка (квартирный щит) | done | claude | data/levels_panel.json, js/core/loader.js, js/sim/{graph,rules_breaker}.js, tests/levels.test.mjs | E01, E04 |
 | E06 | Многожильный кабель в интерфейсе (жилы L/N/PE, ответвление в коробке) | done | claude | js/ui/cable.js | C04, T10 |
 | E07 | Движок: метки источника, 2/3 фазы, 3P-автомат, WRONG_VOLTAGE | done | claude | js/sim/*, data/components.json, data/issues.json, tests/phases.test.mjs | C04, T07 |
 | E08 | Уровни: кабель и трёхфазное подключение | todo (отложено: приоритет у песочницы) | — | data/levels_3ph.json | E06, E07 |
@@ -358,6 +360,7 @@ v16 | 2026-12-17 | E04 | 3.3: компонент `din` (role rail, behavior none
 v17 | 2026-12-17 | S01 | 3.7: уровень `sandbox: true` без pass/solution, check возвращает «не пройден» без причин (обратно совместимо)
 v18 | 2026-12-17 | S02 | 3.3: load.appliances, props.appliance (обратно совместимо)
 v19 | 2026-12-17 | W01 | wires[].pts, событие wire:mode, wire:remove с part=bend, menu:items для провода (обратно совместимо)
+v20 | 2026-12-17 | E05 | 3.6: проверка кабеля не идёт сквозь нижестоящие автоматы; уровни также из levels_panel.json
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -404,3 +407,4 @@ v19 | 2026-12-17 | W01 | wires[].pts, событие wire:mode, wire:remove с p
 0.0 | 2026-12-17 | claude | S02 | приборы в инспекторе: 5 ламп, 11 приборов для розетки, 4 для 3P-розетки, 4 для нагревателя 400 В; мощность подставляется, прибор подписывает деталь; шире списки мощностей
 0.0 | 2026-12-17 | claude | S03 | в инспекторе кабеля и провода блок «Расчёт»: допустимый ток и макс. автомат по сечению, ток, мощность и % от допустимого по каждой жиле; процент в подсказках жил; таблица макс. автомата вынесена в sim/ampacity.js; в доске задача W01 (отдельные жилы с изгибами)
 0.0 | 2026-12-17 | claude | W01 | одиночные жилы с изгибами: кнопка «Одиночная жила», клемма → точки → клемма; ручки изгибов, ПКМ «Добавить/Убрать изгиб»; в доске E06 отмечена done
+0.0 | 2026-12-17 | claude | E05 | уровни щитка 8 (вводной и две линии) и 9 (реле и дифавтомат) на DIN-рейке; вводной 25 А больше не ругается на тонкие линии за своими автоматами

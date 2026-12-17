@@ -5,7 +5,7 @@ import { run } from '../js/sim/engine.js';
 import { check } from '../js/sim/levelcheck.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
-const defs = load('components'), levels = load('levels'), texts = load('issues');
+const defs = load('components'), levels = [...load('levels'), ...load('levels_panel')], texts = load('issues');
 const ids = new Set(defs.map((d) => d.id));
 const end = (s) => { const [c, t] = s.split('.'); return { c, t }; };
 const base = (l) => structuredClone({ v: 1, levelId: l.id, simulating: true, ...l.start });
@@ -26,6 +26,7 @@ for (const l of levels) {
   assert.equal(check(l, s0, run(s0, defs)).passed, false, `${l.id}: старт не должен проходить`);
   const s = base(l);
   (l.solution.edit || []).forEach((e) => { s.wires.find((w) => w.id === e.wire).section = e.section; });
+  (l.pass.props || []).forEach((p) => { s.components.find((c) => c.id === p.ref).props[p.prop] = p.eq; }); // номиналы из условий
   (l.solution.add || []).forEach((w, i) => s.wires.push({ id: `s${i}`, from: end(w.a), to: end(w.b), color: w.color, section: w.section }));
   assert.deepEqual(check(l, s, run(s, defs)).reasons, [], l.id);
   console.log('ok  ', l.id, l.title);
