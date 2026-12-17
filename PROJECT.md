@@ -110,6 +110,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `sim:run` | `{}` | кнопка «Проверить» |
 | `sim:report` | `{report}` | sim-runner |
 | `reset` | `{}` | кнопка «Сброс» |
+| `history:begin` | `{}` | drag: начало группы (один шаг отмены) |
+| `history:end` | `{}` | drag: конец группы |
 
 ### 3.6 Алгоритм SimulationEngine (чистая функция)
 1. **Узлы:** union-find по клеммам. Объединяем: концы проводов; клеммы `bus`; пары `contact` при `closed`.
@@ -188,6 +190,9 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/sim/levelcheck.js | check(level,state,report) | ready | T05 |
 | tests/levels.test.mjs | старт не проходит, solution проходит | ready | T05 |
 | data/issues.json | тексты ошибок | ready | T04 |
+| js/ui/history.js | кнопки и клавиши отмены/повтора | ready | U01 |
+| js/ui/undo_stack.js | стек отмены по уровням (не модуль) | ready | U01 |
+| tests/history.test.mjs | тесты стека отмены | ready | U01 |
 
 ## 5. Доска задач
 | ID | описание | статус | агент | файлы | зависит от |
@@ -226,7 +231,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | E07 | Движок: метки источника, 2/3 фазы, 3P-автомат, WRONG_VOLTAGE | done | claude | js/sim/*, data/components.json, data/issues.json, tests/phases.test.mjs | C04, T07 |
 | E08 | Уровни: кабель и трёхфазное подключение | todo | — | data/levels_3ph.json | E06, E07 |
 | E09 | Блок «Сеть и аварии» | done | claude | js/ui/mains.js, console.js, index.html, js/modules.js, css/theme.css | E02 |
-| U01 | История действий: Ctrl+Z / Ctrl+Y и кнопки отмены | todo | — | js/ui/history.js | E03 |
+| U01 | История действий: Ctrl+Z / Ctrl+Y и кнопки отмены | done | claude | js/ui/history.js, js/ui/undo_stack.js, js/ui/drag.js, js/modules.js, css/theme.css, tests/history.test.mjs | E03 |
 | U02 | Управление: колёсико удаляет, меню (ПКМ / долгое нажатие), двойной клик переключает, режим удаления | todo | — | js/ui/gestures.js, js/ui/menu.js | U01 |
 | E10 | Аварии на элементах: пробой, касание человека, обрыв провода и нуля | todo | — | js/sim/*, js/ui/menu.js | U02 |
 | U03 | Мобильная раскладка, масштаб двумя пальцами | todo | — | css/theme.css, js/ui/canvas.js | U02 |
@@ -237,6 +242,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - Срабатывание автомата упрощено (по номиналу и B/C, без времятоковой кривой).
 - УЗО только 30 мА, без типов и селективности (см. E01–E05).
 - Нет мобильной раскладки и тач-жестов.
+- История отмены живёт до перезагрузки страницы (до 100 шагов на уровень); напряжение сети в неё не входит.
 - При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
 - `report.wires[].currentA` не вычисляется (только `label`).
 
@@ -258,6 +264,7 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 v7 | 2026-12-17 | E01 | rcd, props.fault, 4 кода УЗО (обратно совместимо)
 v8 | 2026-12-17 | E02 | state.mains, реле напряжения, 5 кодов (обратно совместимо)
 v9 | 2026-12-17 | E03 | changeover, short, 2 кода (обратно совместимо)
+v10 | 2026-12-17 | U01 | 3.5: события history:begin / history:end (обратно совместимо)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -293,3 +300,4 @@ v9 | 2026-12-17 | E03 | changeover, short, 2 кода (обратно совме
 0.0 | 2026-12-17 | claude | E02 | реле напряжения, напряжение сети, уровень 5
 0.0 | 2026-12-17 | claude | E09 | скачки, просадка, обрыв нуля, отключение питания, пробой на корпус
 0.0 | 2026-12-17 | claude | E03 | проходной и перекрёстный, уровни 6 и 7; в доске задачи U01-U03, E10
+0.0 | 2026-12-17 | claude | U01 | отмена и повтор: кнопки, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z; перетаскивание одним шагом; «Сброс» тоже отменяется

@@ -3,7 +3,7 @@ const snap = (v) => Math.round(v / 12) * 12;
 
 export default {
   id: 'drag',
-  init({ state, $ }) {
+  init({ bus, state, $ }) {
     let drag = null;
     const world = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform($('#viewport').getScreenCTM().inverse());
     $('#layer-comps').addEventListener('pointerdown', (e) => {
@@ -11,6 +11,7 @@ export default {
       if (!g || e.button !== 0 || e.target.closest('.term') || state.get().simulating) return;
       const c = state.get().components.find((x) => x.id === g.dataset.id), p = world(e);
       drag = { id: c.id, dx: c.x - p.x, dy: c.y - p.y, x: c.x, y: c.y };
+      bus.emit('history:begin', {}); // всё перетаскивание = один шаг отмены
     });
     window.addEventListener('pointermove', (e) => {
       if (!drag) return;
@@ -19,7 +20,8 @@ export default {
       Object.assign(drag, { x, y });
       state.patch((s) => { Object.assign(s.components.find((c) => c.id === drag.id) ?? {}, { x, y }); });
     });
-    window.addEventListener('pointerup', () => { drag = null; });
-    window.addEventListener('pointercancel', () => { drag = null; });
+    const stop = () => { if (drag) bus.emit('history:end', {}); drag = null; };
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
   },
 };

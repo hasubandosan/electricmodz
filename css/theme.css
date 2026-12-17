@@ -18,6 +18,7 @@ aside { background: var(--panel); overflow: auto; padding: 12px; }
 h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 8px; }
 button { background: #1f2a37; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
 button:hover { border-color: var(--accent); }
+button:disabled { opacity: .4; cursor: default; border-color: var(--line); }
 button.primary { background: var(--accent); color: #04121c; border-color: var(--accent); }
 #console { font-family: ui-monospace, monospace; font-size: 13px; }
 .ok { color: var(--ok); } .warning { color: var(--warn); } .error, .danger { color: var(--bad); }

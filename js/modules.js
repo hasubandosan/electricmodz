@@ -25,4 +25,6 @@ export default [
   'ui/drag',             // F02
 
   'ui/mains',            // E09
+
+  'ui/history',          // U01
 ];
