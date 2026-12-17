@@ -150,6 +150,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/sim/rules_breaker.js | автомат/кабель, перегрузка | ready | T07 |
 | js/sim/rules_pe.js | заземление | ready | T07 |
 | tests/engine.test.mjs | сценарные тесты движка (`node tests/engine.test.mjs`) | ready | T07 |
+| tests/phases.test.mjs | 2/3 фазы, WRONG_VOLTAGE, 3P-автомат | ready | E07 |
 | js/sim/engine.js | `run(state) -> report` | ready | T07 |
 | js/ui/canvas.js | SVG-поле, зум и панорама | stub | — |
 | js/ui/render.js | отрисовка компонентов и проводов | stub | — |
@@ -195,7 +196,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | E04 | DIN-рейка щитка | todo | — | js/ui/din.js | T09 |
 | E05 | Уровни щитка (квартирный щит) | todo | — | data/levels_panel.json | E01, E04 |
 | E06 | Многожильный кабель в интерфейсе (жилы L/N/PE, ответвление в коробке) | todo | — | js/ui/cable.js | C04, T10 |
-| E07 | Движок: метки источника, 2/3 фазы, 3P-автомат, WRONG_VOLTAGE | todo | — | js/sim/*, data/components.json, data/issues.json, tests/phases.test.mjs | C04, T07 |
+| E07 | Движок: метки источника, 2/3 фазы, 3P-автомат, WRONG_VOLTAGE | done | claude | js/sim/*, data/components.json, data/issues.json, tests/phases.test.mjs | C04, T07 |
 | E08 | Уровни: кабель и трёхфазное подключение | todo | — | data/levels_3ph.json | E06, E07 |
 
 ## 6. Ограничения и известные баги
@@ -238,3 +239,4 @@ v5 | 2026-12-17 | C04 | 3.2 wires cable/core; 3.3 source-метки, ratedV, pai
 0.0 | 2026-12-17 | claude | T05 | 3 уровня, levelcheck.js, тест уровней
 0.0 | 2026-12-17 | claude | T02 | каркас страницы, тёмная тема, main.js, modules.js
 0.0 | 2026-12-17 | claude | C04 | контракт v5: кабель, 2/3 фазы, ratedV, WRONG_VOLTAGE; задачи E06-E08
+0.0 | 2026-12-17 | claude | E07 | метки источника, 2/3 фазы, WRONG_VOLTAGE, 3P-автомат, 5 компонентов

@@ -1,19 +1,19 @@
 // SimulationEngine: чистая функция run(state, defs) -> report. Контракт 3.4.
 import { buildGraph, key } from './graph.js';
 import { computeReach } from './labels.js';
-import { loadsOf } from './loads.js';
+import { loadsOf, summarize } from './loads.js';
 import { shortNodes, shortIssue, loadIssues } from './rules.js';
 import { breakerIssues } from './rules_breaker.js';
 import { peIssues } from './rules_pe.js';
 
 const report = (issues, loads, tripped, wires) => ({
   ok: issues.every((i) => i.severity === 'ok'), issues, tripped, wires,
-  loads: loads.map(({ id, powered, currentA }) => ({ id, powered, currentA })),
+  loads: summarize(loads),
 });
 
 export function run(state, defs) {
   const g = buildGraph(state, defs), R = computeReach(g);
-  const label = (w) => ['L', 'N', 'PE'].find((l) => R[l].wiring.has(key(w.from.c, w.from.t))) ?? null;
+  const label = (w) => Object.keys(R).find((l) => R[l].wiring.has(key(w.from.c, w.from.t))) ?? null;
   const wires = state.wires.map((w) => ({ id: w.id, label: label(w) }));
   const hot = shortNodes(R);
   if (hot.size) {

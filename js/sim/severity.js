@@ -2,6 +2,6 @@
 export const SEV = {
   SHORT_CIRCUIT: 'error', OPEN_CIRCUIT: 'error', SWITCH_ON_NEUTRAL: 'danger',
   BREAKER_CABLE_MISMATCH: 'danger', NO_EARTH: 'warning', PE_MIXED: 'danger',
-  OVERLOAD: 'danger', LAMP_OK: 'ok',
+  OVERLOAD: 'danger', WRONG_VOLTAGE: 'danger', LAMP_OK: 'ok',
 };
 export const issue = (code, refs = [], params = {}) => ({ code, severity: SEV[code], refs, params });

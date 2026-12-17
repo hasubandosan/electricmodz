@@ -372,5 +372,275 @@
     "C"
    ]
   }
+ },
+ {
+  "id": "source2",
+  "label": "Источник, 2 фазы (L1, L2, N, PE)",
+  "role": "source",
+  "size": [
+   100,
+   90
+  ],
+  "terminals": [
+   {
+    "id": "L1",
+    "dx": 100,
+    "dy": 15
+   },
+   {
+    "id": "L2",
+    "dx": 100,
+    "dy": 35
+   },
+   {
+    "id": "N",
+    "dx": 100,
+    "dy": 55
+   },
+   {
+    "id": "PE",
+    "dx": 100,
+    "dy": 75
+   }
+  ],
+  "behavior": {
+   "kind": "source"
+  }
+ },
+ {
+  "id": "source3",
+  "label": "Источник, 3 фазы (L1, L2, L3, N, PE)",
+  "role": "source",
+  "size": [
+   100,
+   110
+  ],
+  "terminals": [
+   {
+    "id": "L1",
+    "dx": 100,
+    "dy": 15
+   },
+   {
+    "id": "L2",
+    "dx": 100,
+    "dy": 35
+   },
+   {
+    "id": "L3",
+    "dx": 100,
+    "dy": 55
+   },
+   {
+    "id": "N",
+    "dx": 100,
+    "dy": 75
+   },
+   {
+    "id": "PE",
+    "dx": 100,
+    "dy": 95
+   }
+  ],
+  "behavior": {
+   "kind": "source"
+  }
+ },
+ {
+  "id": "breaker3p",
+  "label": "Автомат 3P",
+  "role": "breaker",
+  "size": [
+   100,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "i1",
+    "dx": 15,
+    "dy": 0
+   },
+   {
+    "id": "o1",
+    "dx": 15,
+    "dy": 60
+   },
+   {
+    "id": "i2",
+    "dx": 50,
+    "dy": 0
+   },
+   {
+    "id": "o2",
+    "dx": 50,
+    "dy": 60
+   },
+   {
+    "id": "i3",
+    "dx": 85,
+    "dy": 0
+   },
+   {
+    "id": "o3",
+    "dx": 85,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "contact",
+   "pairs": [
+    [
+     "i1",
+     "o1"
+    ],
+    [
+     "i2",
+     "o2"
+    ],
+    [
+     "i3",
+     "o3"
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {
+    "rating": 16,
+    "curve": "B",
+    "poles": 3
+   },
+   "state": {
+    "closed": true
+   }
+  },
+  "options": {
+   "rating": [
+    6,
+    10,
+    16,
+    25,
+    32
+   ],
+   "curve": [
+    "B",
+    "C"
+   ]
+  }
+ },
+ {
+  "id": "socket3p",
+  "label": "Розетка 3P+N+PE",
+  "role": "socket",
+  "size": [
+   90,
+   90
+  ],
+  "terminals": [
+   {
+    "id": "L1",
+    "dx": 0,
+    "dy": 15
+   },
+   {
+    "id": "L2",
+    "dx": 0,
+    "dy": 35
+   },
+   {
+    "id": "L3",
+    "dx": 0,
+    "dy": 55
+   },
+   {
+    "id": "N",
+    "dx": 0,
+    "dy": 75
+   },
+   {
+    "id": "PE",
+    "dx": 0,
+    "dy": 95
+   }
+  ],
+  "behavior": {
+   "kind": "load",
+   "pairs": [
+    [
+     "L1",
+     "N"
+    ],
+    [
+     "L2",
+     "N"
+    ],
+    [
+     "L3",
+     "N"
+    ]
+   ],
+   "earth": "PE"
+  },
+  "defaults": {
+   "props": {
+    "powerW": 6000
+   },
+   "state": {}
+  },
+  "options": {
+   "powerW": [
+    3000,
+    6000,
+    9000
+   ]
+  }
+ },
+ {
+  "id": "heater2ph",
+  "label": "Нагреватель 400 В (между фазами)",
+  "role": "socket",
+  "size": [
+   60,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "a",
+    "dx": 0,
+    "dy": 20
+   },
+   {
+    "id": "b",
+    "dx": 0,
+    "dy": 40
+   },
+   {
+    "id": "pe",
+    "dx": 30,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "load",
+   "pairs": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "earth": "pe",
+   "ratedV": 400
+  },
+  "defaults": {
+   "props": {
+    "powerW": 4000
+   },
+   "state": {}
+  },
+  "options": {
+   "powerW": [
+    2000,
+    4000
+   ]
+  }
  }
 ]

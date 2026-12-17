@@ -16,7 +16,7 @@ export function buildGraph(state, defs) {
   for (const w of state.wires) link(key(w.from.c, w.from.t), key(w.to.c, w.to.t), { kind: 'wire' });
   for (const { c, def } of comps) {
     const b = def.behavior;
-    if (b.kind === 'source') def.terminals.forEach((t) => sources[t.id]?.push(key(c.id, t.id)));
+    if (b.kind === 'source') def.terminals.forEach((t) => (sources[t.id] ||= []).push(key(c.id, t.id)));
     if (b.kind === 'bus') {
       for (const g of b.groups || [def.terminals.map((t) => t.id)])
         for (let i = 1; i < g.length; i++) link(key(c.id, g[0]), key(c.id, g[i]), { kind: 'bus' });
