@@ -20,7 +20,7 @@ export default {
 
     svg.addEventListener('pointerdown', (e) => {
       clearTimeout(timer);
-      if (!e.isPrimary) { if (press) press.moved = true; return; } // второй палец
+      if (!e.isPrimary) { swallow = true; if (press) press.moved = true; return; } // второй палец
       swallow = moved = false;
       press = { x: e.clientX, y: e.clientY, button: e.button, touch: e.pointerType !== 'mouse', t: find(e.target) };
       if (press.touch && press.t) timer = setTimeout(() => open(press.t, press.x, press.y), 500);

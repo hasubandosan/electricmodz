@@ -1,0 +1,26 @@
+/* Телефон (U03): поле на весь экран, боковые колонки открываются вкладками снизу. */
+#tabs, #peek { display: none; }
+#fit { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; padding: 0; font-size: 18px; }
+@media (pointer: coarse) { .term { stroke: transparent; stroke-width: 10; } }
+
+/* Тот же запрос в js/ui/fit.js. */
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
+  body { overscroll-behavior: none; }
+  #app { height: 100dvh; grid-template: "top" auto "stage" minmax(0, 1fr) "tabs" auto / minmax(0, 1fr); }
+  #toolbar { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+  #toolbar strong { display: none; }
+  #toolbar button { min-height: 40px; }
+  #left, #right { grid-area: stage; display: none; border: 0; z-index: 5; min-height: 0; }
+  body[data-panel="left"] #left { display: flex; flex-direction: column; }
+  body[data-panel="right"] #right { display: block; }
+  #left > * { flex-shrink: 0; }
+  #left h2:nth-of-type(2), #palette { order: -1; } /* детали выше списка уровней */
+  #levels .goal, #levels .hint { order: -1; } /* цель видна без прокрутки */
+  #left .item, #mains button { min-height: 44px; }
+  select { font-size: 16px; min-height: 40px; }
+  #tabs { grid-area: tabs; display: flex; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--panel); border-top: 1px solid var(--line); }
+  #tabs button { flex: 1; min-height: 44px; padding: 4px; }
+  #tabs button[aria-pressed="true"] { border-color: var(--accent); background: #173247; }
+  #peek { display: block; position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: left; background: var(--panel); }
+  #peek[hidden] { display: none; }
+}

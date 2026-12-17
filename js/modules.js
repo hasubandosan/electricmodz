@@ -33,4 +33,10 @@ export default [
   'ui/erase',            // U02
 
   'ui/menu',             // U02
+
+  'ui/pinch',            // U03
+
+  'ui/mobile',           // U03
+
+  'ui/fit',              // U03
 ];

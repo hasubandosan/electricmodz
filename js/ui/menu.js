@@ -29,7 +29,10 @@ export default {
         list.push([cut ? 'Восстановить провод' : 'Оборвать провод', () => change('wires', id, (x) => { x.broken = !cut; })],
           ['Коснуться провода', touch]);
       }
-      list.push(['Свойства', () => bus.emit('component:select', { id })]);
+      list.push(['Свойства', () => {
+        bus.emit('component:select', { id });
+        bus.emit('panel:open', { name: 'right' }); // на телефоне инспектор скрыт
+      }]);
       if (!s.simulating) list.push(['Удалить', () => bus.emit(c ? 'component:remove' : 'wire:remove', { id })]);
       return list;
     };

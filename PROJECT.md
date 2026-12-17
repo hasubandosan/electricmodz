@@ -113,6 +113,10 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `component:remove` | `{id}` | gestures, menu |
 | `wire:cancel` | `{}` | gestures, erase |
 | `erase:mode` | `{on}` | erase |
+| `pinch:start` | `{}` | pinch: отменить drag и панораму |
+| `view:zoom` | `{x, y, dx, dy, factor}` (x, y — экранные) | pinch |
+| `view:set` | `{x, y, k}` | fit |
+| `panel:open` | `{name: ''\|left\|right}` | menu |
 | `sim:run` | `{}` | кнопка «Проверить» |
 | `sim:report` | `{report}` | sim-runner |
 | `reset` | `{}` | кнопка «Сброс» |
@@ -201,6 +205,10 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/sim/levelcheck.js | check(level,state,report) | ready | T05 |
 | tests/levels.test.mjs | старт не проходит, solution проходит | ready | T05 |
 | data/issues.json | тексты ошибок | ready | T04 |
+| css/mobile.css | раскладка телефона | ready | U03 |
+| js/ui/mobile.js | вкладки панелей, строка итога | ready | U03 |
+| js/ui/pinch.js | масштаб двумя пальцами | ready | U03 |
+| js/ui/fit.js | «вся схема» | ready | U03 |
 | js/ui/history.js | кнопки и клавиши отмены/повтора | ready | U01 |
 | js/ui/undo_stack.js | стек отмены по уровням (не модуль) | ready | U01 |
 | tests/history.test.mjs | тесты стека отмены | ready | U01 |
@@ -245,7 +253,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | U01 | История действий: Ctrl+Z / Ctrl+Y и кнопки отмены | done | claude | js/ui/history.js, js/ui/undo_stack.js, js/ui/drag.js, js/modules.js, css/theme.css, tests/history.test.mjs | E03 |
 | U02 | Управление: колёсико удаляет, меню (ПКМ / долгое нажатие), двойной клик переключает, режим удаления | done | claude | js/ui/{gestures,erase,menu,wiring,toggle,drag,canvas}.js, js/modules.js, css/* | U01 |
 | E10 | Аварии на элементах: пробой, касание человека, обрыв провода и нуля | done | claude | js/sim/{rules_faults,engine,graph,severity}.js, js/ui/{menu,console,render,simrun}.js, data/issues.json, css/scene.css, tests/faults.test.mjs | U02 |
-| U03 | Мобильная раскладка, масштаб двумя пальцами | todo | — | css/theme.css, js/ui/canvas.js | U02 |
+| U03 | Мобильная раскладка, масштаб двумя пальцами | done | claude | css/mobile.css, js/ui/{mobile,pinch,fit,canvas,drag,gestures,menu}.js, index.html, js/modules.js | U02 |
 
 ## 6. Ограничения и известные баги
 - Медь, постоянные значения мощности; нагрузки симметричны, перекос фаз и ток в N не считаются; 4P-автомата нет.
@@ -254,7 +262,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - Нет учёта длины кабеля и падения напряжения.
 - Срабатывание автомата упрощено (по номиналу и B/C, без времятоковой кривой).
 - УЗО только 30 мА, без типов и селективности (см. E01–E05).
-- Нет мобильной раскладки и масштаба двумя пальцами (U03); клеммы мелковаты для пальца.
+- На узком экране схема после «вся схема» мелкая: перед соединением клемм увеличьте двумя пальцами.
 - История отмены живёт до перезагрузки страницы (до 100 шагов на уровень); напряжение сети в неё не входит.
 - При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
 - `report.wires[].currentA` не вычисляется (только `label`).
@@ -280,6 +288,7 @@ v9 | 2026-12-17 | E03 | changeover, short, 2 кода (обратно совме
 v10 | 2026-12-17 | U01 | 3.5: события history:begin / history:end (обратно совместимо)
 v11 | 2026-12-17 | U02 | 3.5: menu:open, component:remove, wire:cancel, erase:mode; component:toggle работает и вне симуляции
 v12 | 2026-12-17 | E10 | wires[].broken, run(..., {touch}), 5 кодов (обратно совместимо)
+v13 | 2026-12-17 | U03 | 3.5: pinch:start, view:zoom, view:set, panel:open (обратно совместимо)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -318,3 +327,4 @@ v12 | 2026-12-17 | E10 | wires[].broken, run(..., {touch}), 5 кодов (обр
 0.0 | 2026-12-17 | claude | U01 | отмена и повтор: кнопки, Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z; перетаскивание одним шагом; «Сброс» тоже отменяется
 0.0 | 2026-12-17 | claude | U02 | колёсико удаляет; ПКМ и долгое нажатие открывают меню; двойной клик/тап переключает; режим «Удаление»; порог сдвига в drag
 0.0 | 2026-12-17 | claude | E10 | из меню: пробой на корпус, обрыв провода и нуля, касание корпуса и провода
+0.0 | 2026-12-17 | claude | U03 | мобильная раскладка с вкладками, масштаб двумя пальцами, «вся схема», крупнее зоны клемм
