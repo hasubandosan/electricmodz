@@ -1,0 +1,414 @@
+[
+ {
+  "id": "lvl1",
+  "title": "Лампа и выключатель",
+  "goal": "Включите лампу через выключатель: фаза через выключатель, ноль напрямую к лампе.",
+  "hint": "L идёт от коробки в выключатель, потом в патрон. N идёт из коробки прямо в патрон.",
+  "palette": [
+   "jbox",
+   "switch1",
+   "lamp"
+  ],
+  "start": {
+   "components": [
+    {
+     "id": "s",
+     "type": "source",
+     "x": 40,
+     "y": 120,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "b",
+     "type": "breaker1p",
+     "x": 200,
+     "y": 100,
+     "props": {
+      "rating": 10,
+      "curve": "B",
+      "poles": 1
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "j",
+     "type": "jbox",
+     "x": 340,
+     "y": 100,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "sw",
+     "type": "switch1",
+     "x": 500,
+     "y": 60,
+     "props": {},
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "lm",
+     "type": "lamp",
+     "x": 620,
+     "y": 110,
+     "props": {
+      "powerW": 100
+     },
+     "state": {}
+    }
+   ],
+   "wires": [
+    {
+     "id": "w1",
+     "from": {
+      "c": "s",
+      "t": "L"
+     },
+     "to": {
+      "c": "b",
+      "t": "in"
+     },
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "id": "w2",
+     "from": {
+      "c": "b",
+      "t": "out"
+     },
+     "to": {
+      "c": "j",
+      "t": "a1"
+     },
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "id": "w3",
+     "from": {
+      "c": "s",
+      "t": "N"
+     },
+     "to": {
+      "c": "j",
+      "t": "b1"
+     },
+     "color": "blue",
+     "section": 1.5
+    }
+   ]
+  },
+  "pass": {
+   "require": [
+    "LAMP_OK"
+   ],
+   "strict": true
+  },
+  "solution": {
+   "add": [
+    {
+     "a": "j.a2",
+     "b": "sw.a",
+     "color": "brown",
+     "section": 1.5
+    },
+    {
+     "a": "sw.b",
+     "b": "lm.a",
+     "color": "white",
+     "section": 1.5
+    },
+    {
+     "a": "j.b2",
+     "b": "lm.b",
+     "color": "blue",
+     "section": 1.5
+    }
+   ]
+  }
+ },
+ {
+  "id": "lvl2",
+  "title": "Розетка с заземлением",
+  "goal": "Подключите розетку с заземлением: кабель 2.5 мм², автомат 16 А.",
+  "hint": "Нужны три провода: L через автомат, N и PE. Проверьте сечение уже проложенного провода.",
+  "palette": [
+   "socket",
+   "breaker1p"
+  ],
+  "start": {
+   "components": [
+    {
+     "id": "s",
+     "type": "source",
+     "x": 40,
+     "y": 120,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "b",
+     "type": "breaker1p",
+     "x": 200,
+     "y": 100,
+     "props": {
+      "rating": 16,
+      "curve": "B",
+      "poles": 1
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "so",
+     "type": "socket",
+     "x": 420,
+     "y": 120,
+     "props": {
+      "powerW": 2000
+     },
+     "state": {}
+    }
+   ],
+   "wires": [
+    {
+     "id": "w1",
+     "from": {
+      "c": "s",
+      "t": "L"
+     },
+     "to": {
+      "c": "b",
+      "t": "in"
+     },
+     "color": "brown",
+     "section": 1.5
+    }
+   ]
+  },
+  "pass": {
+   "require": [],
+   "strict": true,
+   "props": [
+    {
+     "ref": "b",
+     "prop": "rating",
+     "eq": 16
+    }
+   ],
+   "minSection": 2.5
+  },
+  "solution": {
+   "edit": [
+    {
+     "wire": "w1",
+     "section": 2.5
+    }
+   ],
+   "add": [
+    {
+     "a": "b.out",
+     "b": "so.L",
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "a": "s.N",
+     "b": "so.N",
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "a": "s.PE",
+     "b": "so.PE",
+     "color": "yellowgreen",
+     "section": 2.5
+    }
+   ]
+  }
+ },
+ {
+  "id": "lvl3",
+  "title": "Свет и розетка из одной коробки",
+  "goal": "Запитайте лампу через выключатель и розетку с заземлением от одной распредкоробки.",
+  "hint": "В коробке три группы клемм: L (a), N (b), PE (c). Лампе PE не нужен, розетке нужен.",
+  "palette": [
+   "jbox",
+   "switch1",
+   "lamp",
+   "socket",
+   "breaker1p"
+  ],
+  "start": {
+   "components": [
+    {
+     "id": "s",
+     "type": "source",
+     "x": 40,
+     "y": 120,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "b",
+     "type": "breaker1p",
+     "x": 200,
+     "y": 100,
+     "props": {
+      "rating": 16,
+      "curve": "B",
+      "poles": 1
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "j",
+     "type": "jbox",
+     "x": 340,
+     "y": 100,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "sw",
+     "type": "switch1",
+     "x": 500,
+     "y": 40,
+     "props": {},
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "lm",
+     "type": "lamp",
+     "x": 620,
+     "y": 60,
+     "props": {
+      "powerW": 100
+     },
+     "state": {}
+    },
+    {
+     "id": "so",
+     "type": "socket",
+     "x": 620,
+     "y": 220,
+     "props": {
+      "powerW": 2000
+     },
+     "state": {}
+    }
+   ],
+   "wires": [
+    {
+     "id": "w1",
+     "from": {
+      "c": "s",
+      "t": "L"
+     },
+     "to": {
+      "c": "b",
+      "t": "in"
+     },
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "id": "w2",
+     "from": {
+      "c": "b",
+      "t": "out"
+     },
+     "to": {
+      "c": "j",
+      "t": "a1"
+     },
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "id": "w3",
+     "from": {
+      "c": "s",
+      "t": "N"
+     },
+     "to": {
+      "c": "j",
+      "t": "b1"
+     },
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "id": "w4",
+     "from": {
+      "c": "s",
+      "t": "PE"
+     },
+     "to": {
+      "c": "j",
+      "t": "c1"
+     },
+     "color": "yellowgreen",
+     "section": 2.5
+    }
+   ]
+  },
+  "pass": {
+   "require": [
+    "LAMP_OK"
+   ],
+   "strict": true
+  },
+  "solution": {
+   "add": [
+    {
+     "a": "j.a2",
+     "b": "sw.a",
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "a": "sw.b",
+     "b": "lm.a",
+     "color": "white",
+     "section": 2.5
+    },
+    {
+     "a": "j.b2",
+     "b": "lm.b",
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "a": "j.a3",
+     "b": "so.L",
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "a": "j.b3",
+     "b": "so.N",
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "a": "j.c2",
+     "b": "so.PE",
+     "color": "yellowgreen",
+     "section": 2.5
+    }
+   ]
+  }
+ }
+]

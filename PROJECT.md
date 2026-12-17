@@ -153,7 +153,9 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/toolbar.js | сброс, «Проверить», режим симуляции | stub | — |
 | js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | stub | — |
 | data/components.json | описание компонентов | ready | T03 |
-| data/levels.json | 3 уровня MVP | stub | — |
+| data/levels.json | 3 уровня MVP | ready | T05 |
+| js/sim/levelcheck.js | check(level,state,report) | ready | T05 |
+| tests/levels.test.mjs | старт не проходит, solution проходит | ready | T05 |
 | data/issues.json | тексты ошибок | ready | T04 |
 
 ## 5. Доска задач
@@ -166,7 +168,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
 | T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
 | T04 | issues.json (тексты ошибок) | done | claude | data/issues.json | — |
-| T05 | levels.json (3 уровня) | todo | — | data/levels.json | T03 |
+| T05 | levels.json (3 уровня) | done | claude | data/levels.json, js/sim/levelcheck.js, tests/levels.test.mjs | T03, C03 |
 | T06 | graph.js + labels.js | done | claude | js/sim/graph.js, js/sim/labels.js | T01 |
 | T07 | rules.js + engine.js | done | claude | js/sim/{rules,rules_breaker,rules_pe,severity,loads,engine}.js, tests/engine.test.mjs | T06, C02 |
 | T08 | SVG-канвас, зум, панорама | todo | — | js/ui/canvas.js | T02 |
@@ -220,3 +222,4 @@ v4 | 2026-12-17 | C03 | 3.7 формат Level; 3.1 реестр js/modules.js
 0.0 | 2026-12-17 | claude | T06 | граф клемм, BFS, метки L/N/PE (state/wiring/direct)
 0.0 | 2026-12-17 | claude | T07 | движок run(state, defs), правила, 11 тестов
 0.0 | 2026-12-17 | claude | C03 | контракт: формат уровня и реестр модулей
+0.0 | 2026-12-17 | claude | T05 | 3 уровня, levelcheck.js, тест уровней
