@@ -63,6 +63,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
   "props": {} }
 ```
 `behavior.kind`: `source` | `contact` (замыкает пары при `state.closed`) | `bus` (все клеммы накоротко: коробка) | `load` (между парами нагрузка, `powerW`) | `earth` (клемма PE, корпус).
+Расширения v2 (необязательные поля, обратно совместимы): `role` (`switch|breaker|lamp|socket|source|box`), `size` [w,h], `earth` (id клеммы PE у `load`), `groups` (у `bus`: массивы клемм, по умолчанию все клеммы = одна группа), `defaults` {props,state}, `options` (допустимые значения props для инспектора).
 
 ### 3.4 report (результат `SimulationEngine.run(state) -> report`)
 ```json
@@ -136,6 +137,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 ## 5. Доска задач
 | ID | описание | статус | агент | файлы | зависит от |
 |---|---|---|---|---|---|
+| C01 | Расширение контракта 3.3 (role, size, earth, groups, defaults, options) | done | claude | PROJECT.md | — |
 | T01 | EventBus, store, loader | todo | — | js/core/* | — |
 | T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
 | T03 | components.json (все компоненты MVP) | todo | — | data/components.json | — |
@@ -176,8 +178,10 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 версия | дата | задача | изменение
 --- | --- | --- | ---
 v1 | 2026-12-17 | init | первичные контракты 3.1–3.6
+v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, options (необязательные)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
 --- | --- | --- | --- | ---
 0.0 | 2026-12-17 | claude | init | создан PROJECT.md: архитектура, контракты, доска T01–T16, E01–E05
+0.0 | 2026-12-17 | claude | C01 | контракт 3.3 v2, обратно совместимо

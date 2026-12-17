@@ -4,6 +4,7 @@
 *.orig
 *.rej
 /patches/
+patches/
 
 # ОС
 .DS_Store
