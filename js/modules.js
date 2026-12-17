@@ -21,4 +21,6 @@ export default [
   'ui/simrun',           // T15
 
   'ui/toggle',           // T16
+
+  'ui/drag',             // F02
 ];

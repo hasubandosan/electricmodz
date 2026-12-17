@@ -207,6 +207,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T15 | Тулбар и simrun | done | claude | js/ui/toolbar.js, js/ui/simrun.js, js/modules.js | T07 |
 | T16 | Переключение выключателей/автоматов в симуляции | done | claude | js/ui/toggle.js, toolbar.js, place.js, console.js, js/modules.js | T09, T15 |
 | F01 | Подписи в распредкоробке не налезают | done | claude | js/ui/render_comp.js | T16 |
+| F02 | Перетаскивание компонентов | done | claude | js/ui/drag.js, js/modules.js, css/scene.css | T16 |
 | E01 | УЗО и дифавтоматы | todo | — | data/components.json (+) , js/sim/rules_rcd.js | T07 |
 | E02 | Реле напряжения | todo | — | js/sim/rules_voltage.js | T07 |
 | E03 | Проходные и перекрёстные выключатели | todo | — | js/sim/behaviors/* | T07 |
@@ -269,3 +270,4 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 0.0 | 2026-12-17 | claude | T15 | кнопки «Проверить» и «Сброс», simrun; отчёт снимается при изменении схемы
 0.0 | 2026-12-17 | claude | T16 | режим симуляции, переключение выключателей и автоматов с пересчётом
 0.0 | 2026-12-17 | claude | F01 | название над коробкой, id под клеммами
+0.0 | 2026-12-17 | claude | F02 | drag за корпус, привязка к сетке 12
