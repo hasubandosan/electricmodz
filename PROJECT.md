@@ -173,8 +173,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/levels.js | список уровней, цели | ready | T12 |
 | js/ui/inspector.js | правая панель свойств | ready | T13 |
 | js/ui/console.js | консоль отчёта, подсветка | ready | T14 |
-| js/ui/toolbar.js | сброс, «Проверить», режим симуляции | stub | — |
-| js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | stub | — |
+| js/ui/toolbar.js | сброс, «Проверить» | ready | T15 |
+| js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | ready | T15 |
 | data/components.json | описание компонентов | ready | T03 |
 | data/levels.json | 3 уровня MVP | ready | T05 |
 | js/sim/levelcheck.js | check(level,state,report) | ready | T05 |
@@ -203,7 +203,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T12 | Панель уровней | done | claude | js/ui/levels.js, js/modules.js, css/theme.css | T05, T02 |
 | T13 | Инспектор (номинал, сечение, цвет) | done | claude | js/ui/inspector.js, js/ui/render.js, js/modules.js, css/scene.css, css/theme.css | T09 |
 | T14 | Консоль отчёта и подсветка | done | claude | js/ui/console.js, js/modules.js, css/theme.css | T07, T04 |
-| T15 | Тулбар и simrun | todo | — | js/ui/toolbar.js, js/ui/simrun.js | T07 |
+| T15 | Тулбар и simrun | done | claude | js/ui/toolbar.js, js/ui/simrun.js, js/modules.js | T07 |
 | T16 | Переключение выключателей/автоматов в симуляции | todo | — | js/ui/toggle.js | T09, T15 |
 | E01 | УЗО и дифавтоматы | todo | — | data/components.json (+) , js/sim/rules_rcd.js | T07 |
 | E02 | Реле напряжения | todo | — | js/sim/rules_voltage.js | T07 |
@@ -264,3 +264,4 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 0.0 | 2026-12-17 | claude | T12 | список уровней, цель и подсказка, загрузка старта; сам обрабатывает level:load и reset
 0.0 | 2026-12-17 | claude | T13 | инспектор: номинал, характеристика, мощность, сечение и цвет провода; выбор провода кликом
 0.0 | 2026-12-17 | claude | T14 | итог уровня и объяснения по issues
+0.0 | 2026-12-17 | claude | T15 | кнопки «Проверить» и «Сброс», simrun; отчёт снимается при изменении схемы

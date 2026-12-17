@@ -16,9 +16,9 @@ export default [
 
   'ui/console',          // T14
 
-  // 'ui/toolbar',       // T15
+  'ui/toolbar',          // T15
 
-  // 'ui/simrun',        // T15
+  'ui/simrun',           // T15
 
   // 'ui/toggle',        // T16
 ];
