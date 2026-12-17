@@ -65,7 +65,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 `behavior.kind`: `source` | `contact` (замыкает пары при `state.closed`) | `bus` (все клеммы накоротко: коробка) | `load` (между парами нагрузка, `powerW`) | `earth` (клемма PE, корпус).
 Расширения v2 (необязательные поля, обратно совместимы): `role` (`switch|breaker|lamp|socket|source|box`), `size` [w,h], `earth` (id клеммы PE у `load`), `groups` (у `bus`: массивы клемм, по умолчанию все клеммы = одна группа), `defaults` {props,state}, `options` (допустимые значения props для инспектора).
 
-### 3.4 report (результат `SimulationEngine.run(state) -> report`)
+### 3.4 report (результат `SimulationEngine.run(state, defs) -> report`, defs = data/components.json)
 ```json
 {
   "ok": false,
@@ -74,7 +74,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
       "refs": ["w3", "c4"], "params": {} }
   ],
   "loads": [ { "id": "c5", "powered": true, "currentA": 0.43 } ],
-  "wires": [ { "id": "w1", "currentA": 0.43, "label": "L" } ],
+  "wires": [ { "id": "w1", "label": "L" } ],
   "tripped": ["c2"]
 }
 ```
@@ -138,13 +138,14 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | ID | описание | статус | агент | файлы | зависит от |
 |---|---|---|---|---|---|
 | C01 | Расширение контракта 3.3 (role, size, earth, groups, defaults, options) | done | claude | PROJECT.md | — |
+| C02 | Контракт run(state, defs) (3.4, 3.6) | done | claude | PROJECT.md | C01 |
 | T01 | EventBus, store, loader | done | claude | js/core/* | — |
 | T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
 | T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
 | T04 | issues.json (тексты ошибок) | done | claude | data/issues.json | — |
 | T05 | levels.json (3 уровня) | todo | — | data/levels.json | T03 |
 | T06 | graph.js + labels.js | todo | — | js/sim/graph.js, js/sim/labels.js | T01 |
-| T07 | rules.js + engine.js | todo | — | js/sim/rules.js, js/sim/engine.js | T06 |
+| T07 | rules.js + engine.js | todo | — | js/sim/rules.js, js/sim/engine.js | T06, C02 |
 | T08 | SVG-канвас, зум, панорама | todo | — | js/ui/canvas.js | T02 |
 | T09 | Отрисовка компонентов и проводов | todo | — | js/ui/render.js | T08, T03 |
 | T10 | Инструмент провода, удаление (клик/ПКМ) | todo | — | js/ui/wiring.js | T09 |
@@ -167,6 +168,8 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - Нет УЗО, дифавтоматов, реле напряжения, проходных выключателей (см. E01–E05).
 - Нет сохранения прогресса между сессиями.
 - Нет мобильной раскладки и тач-жестов.
+- При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
+- `report.wires[].currentA` не вычисляется (только `label`).
 
 ## 7. Чек-лист готовности
 - [ ] `git apply --check --stat change.diff` проходит
@@ -179,6 +182,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 --- | --- | --- | ---
 v1 | 2026-12-17 | init | первичные контракты 3.1–3.6
 v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, options (необязательные)
+v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (только label)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -188,3 +192,4 @@ v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, optio
 0.0 | 2026-12-17 | claude | T01 | EventBus, store с migrate(v), loader
 0.0 | 2026-12-17 | claude | T03 | 7 компонентов MVP в data/components.json
 0.0 | 2026-12-17 | claude | T04 | 8 кодов issues с текстами
+0.0 | 2026-12-17 | claude | C02 | контракт движка: run(state, defs)
