@@ -15,6 +15,7 @@ export default {
     btn.addEventListener('click', () => {
       bus.emit('palette:pick', { type: null });
       bus.emit('wire:cancel', {});
+      bus.emit('cable:pick', { type: null });
       set(!on);
     });
     $('#toolbar').append(btn);

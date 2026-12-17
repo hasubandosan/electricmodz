@@ -4,6 +4,7 @@ import { run } from '../sim/engine.js';
 
 const COLOR = { L: 'brown', N: 'blue', PE: 'yellowgreen' };
 const end = (t) => ({ c: t.dataset.c, t: t.dataset.t });
+const PLAIN = false; // E06: провода рисуются кабелем (cable_lay); true вернёт одиночные провода по клику на две клеммы
 const same = (p, q) => p.c === q.c && p.t === q.t;
 
 export default {
@@ -26,7 +27,7 @@ export default {
 
     $('#layer-comps').addEventListener('click', (e) => {
       const t = e.target.closest('.term');
-      if (!t || state.get().simulating) return;
+      if (!PLAIN || !t || state.get().simulating) return;
       const to = end(t), a = from;
       cancel();
       if (!a) {

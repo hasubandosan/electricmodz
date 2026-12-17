@@ -26,3 +26,18 @@
 .flow.hot { stroke: #ff7a45; }
 @keyframes flow { to { stroke-dashoffset: calc(var(--p) * var(--s)); } }
 @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+/* E06: кабели */
+.sheath { fill: none; stroke: #3d4654; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.cable.selected .sheath { stroke: #5a6b82; filter: drop-shadow(0 0 4px var(--accent)); }
+.cable.bad .sheath { stroke: var(--bad); }
+.chit { fill: none; stroke: transparent; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; cursor: move; }
+@media (pointer: coarse) { .chit { stroke-width: 28; } }
+.core { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.core.broken { stroke-dasharray: 8 6; }
+.cend { fill: #8794a6; stroke: var(--bg); stroke-width: 2; cursor: move; }
+.cbend { fill: var(--accent); stroke: var(--bg); stroke-width: 2; cursor: move; }
+.ctip { stroke: #e8e8e8; stroke-width: 1.5; cursor: grab; }
+.ctip:hover { stroke: var(--accent); stroke-width: 3; }
+.cable-pre { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 6 4; pointer-events: none; }
+.term-hot { fill: none; stroke: var(--accent); stroke-width: 3; pointer-events: none; }
+#field.laying { cursor: crosshair; }

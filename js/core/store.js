@@ -1,7 +1,7 @@
 // Хранилище CircuitState (контракт 3.2). Всегда отдаёт копии.
 export const CURRENT_V = 1;
 export const emptyState = () => ({
-  v: CURRENT_V, levelId: null, simulating: false, components: [], wires: [],
+  v: CURRENT_V, levelId: null, simulating: false, components: [], wires: [], cables: [],
 });
 
 // Миграции по полю v; сейчас достаточно проставить версию.

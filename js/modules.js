@@ -40,5 +40,13 @@ export default [
 
   'ui/fit',              // U03
 
+  'ui/cable',            // E06
+
+  'ui/cable_lay',        // E06
+
+  'ui/cable_drag',       // E06
+
+  'ui/cable_menu',       // E06
+
   'ui/flow',             // E11
 ];

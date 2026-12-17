@@ -14,7 +14,7 @@
   body[data-panel="left"] #left { display: flex; flex-direction: column; }
   body[data-panel="right"] #right { display: block; }
   #left > * { flex-shrink: 0; }
-  #left h2:nth-of-type(2), #palette { order: -1; } /* детали выше списка уровней */
+  #left h2:nth-of-type(2), #left h2:nth-of-type(3), #palette, #cables { order: -1; } /* детали выше списка уровней */
   #levels .goal, #levels .hint { order: -1; } /* цель видна без прокрутки */
   #left .item, #mains button { min-height: 44px; }
   select { font-size: 16px; min-height: 40px; }

@@ -31,8 +31,8 @@ export default {
       bus.emit('component:select', { id: null });
       bus.emit('sim:report', { report: null });
       saved.last = levelId;
-      const { components, wires } = saved.levels[levelId]?.wires ? saved.levels[levelId] : level.start;
-      state.set(structuredClone({ levelId, components, wires }));
+      const { components, wires, cables = [] } = saved.levels[levelId]?.wires ? saved.levels[levelId] : level.start;
+      state.set(structuredClone({ levelId, components, wires, cables }));
       buttons.forEach((b, i) => b.classList.toggle('active', data.levels[i] === level));
       goal.textContent = level.goal;
       tip.textContent = level.hint;
@@ -41,7 +41,7 @@ export default {
     });
     bus.on('state:changed', ({ state: s }) => {
       if (!s.levelId) return;
-      saved.levels[s.levelId] = { ...saved.levels[s.levelId], components: s.components, wires: s.wires };
+      saved.levels[s.levelId] = { ...saved.levels[s.levelId], components: s.components, wires: s.wires, cables: s.cables };
       write(saved);
     });
     bus.on('sim:report', ({ report }) => {
@@ -55,6 +55,7 @@ export default {
       const { levelId } = state.get();
       delete saved.levels[levelId]?.components;
       delete saved.levels[levelId]?.wires;
+      delete saved.levels[levelId]?.cables;
       bus.emit('level:load', { levelId });
     });
     const last = data.levels.some((l) => l.id === saved.last) ? saved.last : data.levels[0].id;

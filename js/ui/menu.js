@@ -1,4 +1,6 @@
 // Меню элемента (ПКМ или долгое нажатие) и удаление компонента.
+import { sync } from '../core/cables.js';
+
 export default {
   id: 'menu',
   init({ bus, state, data }) {
@@ -10,7 +12,13 @@ export default {
       state.patch((s) => fn(s[list].find((x) => x.id === id)));
       bus.emit('sim:run', {});
     };
-    const items = ({ id, kind }) => {
+    const items = (target) => {
+      const { id, kind } = target;
+      if (kind === 'cable') { // пункты кабеля добавляет cable_menu
+        const list = [];
+        bus.emit('menu:items', { ...target, add: (text, fn) => list.push([text, fn]) });
+        return list;
+      }
       const s = state.get(), c = kind === 'comp' && s.components.find((x) => x.id === id);
       const list = [];
       if (c && c.state?.closed !== undefined) {
@@ -52,6 +60,7 @@ export default {
       state.patch((s) => {
         s.components = s.components.filter((c) => c.id !== id);
         s.wires = s.wires.filter((w) => w.from.c !== id && w.to.c !== id);
+        sync(s); // жилы кабелей на удалённых клеммах отцепляются
       });
       bus.emit('component:select', { id: null });
     });

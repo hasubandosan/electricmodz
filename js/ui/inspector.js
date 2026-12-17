@@ -1,4 +1,6 @@
 // Инспектор: параметры выбранного компонента (options) или провода (сечение, цвет).
+import { TYPES, SECTIONS, sync } from '../core/cables.js';
+
 const COLORS = { brown: 'коричневый', red: 'красный', black: 'чёрный', blue: 'синий',
   yellowgreen: 'жёлто-зелёный', white: 'белый', orange: 'оранжевый' };
 const NAMES = { rating: 'Номинал, А', curve: 'Характеристика', powerW: 'Мощность, Вт', fault: 'Пробой на корпус', umax: 'Отключать выше, В', umin: 'Отключать ниже, В' };
@@ -24,10 +26,15 @@ export default {
     };
     const show = () => {
       const s = state.get();
-      const w = s.wires.find((x) => x.id === sel), c = s.components.find((x) => x.id === sel);
+      const w = s.wires.find((x) => x.id === sel), c = s.components.find((x) => x.id === sel), k = s.cables.find((x) => x.id === sel);
       box.replaceChildren();
       const edit = (list, fn) => (draft, v) => fn(draft[list].find((x) => x.id === sel), v);
-      if (w) {
+      if (k) {
+        const at = (t) => (t ? `${t.c}.${t.t}` : 'свободна');
+        box.append(make('p', `${TYPES[k.type]?.label ?? 'Кабель'} (${k.id})`),
+          field('Сечение, мм²', SECTIONS, k.section, (d, v) => { d.cables.find((x) => x.id === sel).section = v; sync(d); }),
+          ...k.cores.map((core) => make('div', `${core}: ${at(k.link[`a.${core}`])} — ${at(k.link[`b.${core}`])}`)));
+      } else if (w) {
         box.append(make('p', `Провод ${w.from.c}.${w.from.t} → ${w.to.c}.${w.to.t}`),
           field('Сечение, мм²', [1.5, 2.5, 4, 6], w.section, edit('wires', (x, v) => { x.section = v; })),
           field('Цвет', Object.keys(COLORS), w.color, edit('wires', (x, v) => { x.color = v; }), (v) => COLORS[v]));

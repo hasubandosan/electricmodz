@@ -1,5 +1,6 @@
 // Анимация тока (E11): точки бегут по проводам. Скорость = ток, густота и яркость = напряжение («напор»).
 import { el, termPos, wirePath } from './svg.js';
+import { corePath, coreWidth } from './cable_geo.js';
 
 const WIDTH = { 1.5: 2, 2.5: 3, 4: 4, 6: 5 }, REF = 230;
 export const speed = (amps) => Math.min(170, 14 + 28 * Math.sqrt(amps));            // пикс/с
@@ -16,7 +17,7 @@ export default {
       title: 'Скорость точек = ток, густота и яркость = напряжение' });
     const draw = () => {
       let layer = $('#layer-flow');
-      if (!layer) { layer = el('g', { id: 'layer-flow', 'pointer-events': 'none' }); $('#layer-wires').after(layer); }
+      if (!layer) { layer = el('g', { id: 'layer-flow', 'pointer-events': 'none' }); ($('#layer-cables') ?? $('#layer-wires')).after(layer); }
       layer.replaceChildren();
       btn.textContent = on ? 'Анимация: вкл' : 'Анимация: выкл';
       if (!on || !report) return;
@@ -25,9 +26,10 @@ export default {
         const w = s.wires.find((x) => x.id === f.id), a = s.components.find((c) => c.id === w?.from.c),
           b = s.components.find((c) => c.id === w?.to.c);
         if (!a || !b) continue;
-        const p = gap(f.voltageV), d = wirePath(termPos(a, defs[a.type], w.from.t), termPos(b, defs[b.type], w.to.t));
+        const p = gap(f.voltageV), pa = termPos(a, defs[a.type], w.from.t), pb = termPos(b, defs[b.type], w.to.t);
+        const k = w.cable && s.cables.find((x) => x.id === w.cable), d = k ? corePath(k, w.core, pa, pb) : wirePath(pa, pb);
         el('path', { class: `flow${bad.has(f.id) ? ' hot' : ''}`, d, 'stroke-dasharray': `0.1 ${p - 0.1}`,
-          style: `stroke-width:${(WIDTH[w.section] ?? 2) + 2.5};opacity:${glow(f.voltageV)};--p:${p}px;--s:${-f.dir};--dur:${p / speed(f.currentA)}s` }, layer);
+          style: `stroke-width:${k ? coreWidth(k) + 1.5 : (WIDTH[w.section] ?? 2) + 2.5};opacity:${glow(f.voltageV)};--p:${p}px;--s:${-f.dir};--dur:${p / speed(f.currentA)}s` }, layer);
       }
     };
     btn.addEventListener('click', () => {

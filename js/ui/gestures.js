@@ -5,17 +5,21 @@ export default {
     const svg = $('#field');
     let press = null, last = null, moved = false, swallow = false, erase = false, timer = 0;
     const find = (node) => {
-      const hit = node.closest('.hit'), comp = node.closest('.comp');
+      const hit = node.closest('.hit'), comp = node.closest('.comp'), cab = node.closest('.cable');
       if (hit) return { id: hit.dataset.id, kind: 'wire' };
+      if (cab) { // кабель: часть (body|end|bend|tip) и её адрес лежат в data-*
+        const p = node.closest('[data-part]')?.dataset ?? {};
+        return { id: cab.dataset.id, kind: 'cable', part: p.part ?? 'body', end: p.end, core: p.core, i: p.i };
+      }
       return comp && { id: comp.dataset.id, kind: 'comp', term: !!node.closest('.term') };
     };
-    const remove = ({ id, kind }) => bus.emit(kind === 'wire' ? 'wire:remove' : 'component:remove', { id });
+    const remove = (t) => bus.emit({ wire: 'wire:remove', cable: 'cable:remove' }[t.kind] ?? 'component:remove', t);
     const open = (t, x, y) => {
       clearTimeout(timer);
       if (press) press.done = true;
       swallow = true; // клик после меню не должен ничего делать
       if ($('#layer-overlay .pending')) bus.emit('wire:cancel', {});
-      else if (t) bus.emit('menu:open', { id: t.id, kind: t.kind, x, y });
+      else if (t) bus.emit('menu:open', { ...t, x, y });
     };
 
     svg.addEventListener('pointerdown', (e) => {

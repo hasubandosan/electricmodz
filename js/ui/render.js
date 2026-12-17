@@ -21,6 +21,7 @@ export default {
         drawComp(lc, c, defs[c.type], { selected: c.id === sel, bad: bad.has(c.id), on: on.has(c.id), trip: trip.has(c.id) });
       }
       for (const w of s.wires) {
+        if (w.cable) continue; // жилы кабелей рисует ui/cable
         const a = s.components.find((c) => c.id === w.from.c), b = s.components.find((c) => c.id === w.to.c);
         if (!a || !b) continue;
         const d = wirePath(termPos(a, defs[a.type], w.from.t), termPos(b, defs[b.type], w.to.t));

@@ -15,7 +15,7 @@ export default {
     }));
     bus.on('level:loaded', ({ level }) => {
       bus.emit('palette:pick', { type: null });
-      show(level.palette);
+      show(level.palette.includes('jbox') ? [...level.palette, 'splice'] : level.palette); // гильза рядом с коробкой
     });
     bus.on('palette:pick', ({ type }) => {
       pick = type;

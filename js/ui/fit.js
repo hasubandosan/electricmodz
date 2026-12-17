@@ -7,7 +7,7 @@ export default {
   init({ bus, $ }) {
     const narrow = matchMedia(NARROW);
     const fit = () => {
-      const r = $('#field').getBoundingClientRect(), b = $('#layer-comps').getBBox();
+      const r = $('#field').getBoundingClientRect(), b = $('#viewport').getBBox();
       if (!b.width || !r.width) return;
       const k = Math.max(0.25, Math.min(1, (r.width - 2 * PAD) / b.width, (r.height - 2 * PAD) / b.height));
       bus.emit('view:set', { k, x: (r.width - b.width * k) / 2 - b.x * k, y: (r.height - b.height * k) / 2 - b.y * k });

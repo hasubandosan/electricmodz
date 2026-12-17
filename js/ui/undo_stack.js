@@ -1,6 +1,6 @@
-// Стек отмены (не модуль): снимки components + wires, отдельная история на каждый уровень.
+// Стек отмены (не модуль): снимки components + wires + cables, отдельная история на каждый уровень.
 const LIMIT = 100;
-const snap = (s) => JSON.stringify({ components: s.components, wires: s.wires });
+const snap = (s) => JSON.stringify({ components: s.components, wires: s.wires, cables: s.cables });
 
 export function createHistory() {
   const levels = new Map();

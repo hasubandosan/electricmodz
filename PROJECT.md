@@ -58,6 +58,18 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 
 Расширение проводов v5 (необязательные поля, движок их игнорирует): `cable` (id многожильного кабеля) и `core` (жила: `L|N|PE|L1|L2|L3`). Кабель = пучок жил с общим сечением; ответвление делается в распредкоробке.
 
+Расширение v15 (кабели, E06): необязательное `cables[]`; в интерфейсе провода рисуются только кабелем, движок по-прежнему видит обычные `wires`.
+```json
+{ "id": "k1", "type": "nym3", "cores": ["L","N","PE"], "section": 1.5,
+  "a": {"x":120,"y":120}, "b": {"x":240,"y":192}, "pts": [{"x":180,"y":120}],
+  "link": { "a.L": {"c":"s","t":"L"}, "b.L": {"c":"so","t":"L"} }, "broken": { "N": true } }
+```
+- `a`, `b` — концы кабеля, `pts` — точки изгиба между ними (трасса `a → pts → b`). Жилы на каждом конце выходят веером.
+- `link["<конец>.<жила>"]` — клемма, к которой подключён конец жилы; жилы цепляются по одной. К одной клемме можно подключить несколько жил (узел: гильза, WAGO, клемма коробки).
+- `type`: `nym2` (L, N), `nym3` (L, N, PE), `nym5` (L1, L2, L3, N, PE); одно сечение на весь кабель. Цвета жил: L коричневая, N синяя, PE жёлто-зелёная, L2 чёрная, L3 белая.
+- `sync(state)` (`js/core/cables.js`) пересобирает из кабелей провода `{id: "<кабель>.<жила>", from, to, color, section, cable, core, broken?}`: жила становится проводом, когда подключены оба её конца. Одиночные провода без `cable` не трогаются. Любое изменение кабеля идёт через `sync` в том же `state.patch`.
+- Компонент `splice` (гильза, 4 клеммы в одной шине) идёт в палитре рядом с коробкой.
+
 ### 3.3 Описание компонента (`data/components.json`)
 ```json
 { "id": "switch1", "label": "Выключатель",
@@ -111,7 +123,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `wire:remove` | `{id}` | канвас |
 | `component:select` | `{id \| null}` | render, канвас |
 | `component:toggle` | `{id}` | toggle (клик в симуляции), gestures (двойной клик/тап), menu |
-| `menu:open` | `{id, kind: comp\|wire, x, y}` | gestures (x, y — экранные) |
+| `menu:open` | `{id, kind: comp\|wire\|cable, x, y, part?, end?, core?, i?}` | gestures (x, y — экранные; у кабеля part = body, end, bend или tip) |
 | `component:remove` | `{id}` | gestures, menu |
 | `wire:cancel` | `{}` | gestures, erase |
 | `erase:mode` | `{on}` | erase |
@@ -119,6 +131,10 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | `view:zoom` | `{x, y, dx, dy, factor}` (x, y — экранные) | pinch |
 | `view:set` | `{x, y, k}` | fit |
 | `panel:open` | `{name: ''\|left\|right}` | menu |
+| `cable:pick` | `{type \| null}` | cable_lay, erase: режим прокладки кабеля |
+| `cable:laid` | `{id}` | cable_lay |
+| `cable:remove` | `{id, part?, i?, end?, core?}` | gestures, cable_menu: без part — кабель, `bend` — изгиб, `tip` — отсоединить жилу |
+| `menu:items` | `{...menu:open, add(text, fn)}` | menu: пункты кабеля добавляет cable_menu |
 | `sim:run` | `{}` | кнопка «Проверить» |
 | `sim:report` | `{report}` | sim-runner |
 | `reset` | `{}` | кнопка «Сброс» |
@@ -160,6 +176,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - render перерисовывает `layer-wires` и `layer-comps` при `state:changed`; `sim:report {report}` подсвечивает (`report: null` снимает).
 - DOM: `g.comp[data-id]` (+ классы роли и `selected bad on trip`); `circle.term[data-c][data-t][data-x][data-y]` (x, y = мировые координаты клеммы); `path.wire[data-id]`; `path.hit[data-id]` (невидимая область клика провода).
 - Хелперы `js/ui/svg.js` (не модуль): `el(tag, attrs, parent)`, `termPos(comp, def, tid) -> {x, y, ux, uy}`, `wirePath(a, b)`.
+- Кабели (v15): `g#layer-cables` над компонентами (оболочка `path.sheath`, жилы `path.core`, ручки `path.chit[data-part=body]`, `circle.cend[data-end]`, `circle.cbend[data-i]`, `circle.ctip[data-end][data-core]`), группа `g.cable[data-id]`. `g#layer-flow` лежит над кабелями. `g#layer-cable-ui` — превью прокладки и перетаскивания. Жилы-провода (`wires[].cable`) `render` не рисует.
 - Для отладки `window.__ctx` = ctx.
 
 ## 4. Карта модулей
@@ -202,6 +219,13 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/sim/rules_rcd.js | УЗО и пробой на корпус | ready | E01 |
 | js/sim/rules_faults.js | обрывы и касание | ready | E10 |
 | js/sim/flow.js | токи и направление по проводам | ready | E11 |
+| js/core/cables.js | модель кабелей: типы, addCable, sync (жилы → провода), изгибы | ready | E06 | Кабели: жилы по краям, подключение жил к клеммам по одной (и несколько в один узел), точки изгиба, гильза | done | claude | js/core/{cables,store}.js, js/ui/{cable,cable_geo,cable_lay,cable_drag,cable_menu,gestures,menu,erase,wiring,render,flow,inspector,palette,levels,undo_stack,fit}.js, js/modules.js, data/components.json, index.html, css/{scene,mobile}.css, tests/cables.test.mjs | C04, T10 |
+| js/ui/cable_geo.js | геометрия: оболочка, веер жил, путь жилы (не модуль) | ready | E06 |
+| js/ui/cable.js | отрисовка кабелей и ручек | ready | E06 |
+| js/ui/cable_lay.js | кнопки типов, прокладка кликами, изгибы | ready | E06 |
+| js/ui/cable_drag.js | перетаскивание кабеля, концов, изгибов, жил к клеммам | ready | E06 |
+| js/ui/cable_menu.js | ПКМ-меню кабеля, cable:remove | ready | E06 |
+| tests/cables.test.mjs | тесты кабелей: жилы → провода, гильза, изгибы, геометрия | ready | E06 |
 | js/ui/flow.js | анимация тока: скорость = ток, густота = напряжение | ready | E11 |
 | tests/flow.test.mjs | тесты токов по проводам и шкал анимации | ready | E11 |
 | tests/faults.test.mjs | тесты обрывов и касания | ready | E10 |
@@ -271,6 +295,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 - На узком экране схема после «вся схема» мелкая: перед соединением клемм увеличьте двумя пальцами.
 - История отмены живёт до перезагрузки страницы (до 100 шагов на уровень); напряжение сети в неё не входит.
 - При КЗ срабатывают автоматы, у которых оба контакта лежат на пути КЗ; ветки с общей шиной могут дать лишние срабатывания.
+- Кабели (E06): создание одиночных проводов в интерфейсе отключено (`PLAIN = false` в `js/ui/wiring.js`); одиночные провода остаются только в стартовых схемах уровней и старых сохранениях, их можно удалять. Одно сечение на весь кабель. Кабели не огибают компоненты и не считают длину (падения напряжения нет). Жилы, у которых не подключены оба конца, движок не видит.
 - Ток по проводам (E11) считается суперпозицией по кратчайшему пути: для сетей-деревьев (бытовая разводка) точно, для петель и параллельных проводов между одними клеммами приближённо. Направление условное (L → N), реальный переменный ток меняет знак. При КЗ и утечке на корпус ток по проводам не анимируется. Падения напряжения на проводах нет: «напор» на всей фазе одинаков, на N и PE равен 0.
 - Анимация проверена тестами движка; в браузере смотреть вручную (чек-лист, раздел 7).
 
@@ -297,6 +322,7 @@ v11 | 2026-12-17 | U02 | 3.5: menu:open, component:remove, wire:cancel, erase:mo
 v12 | 2026-12-17 | E10 | wires[].broken, run(..., {touch}), 5 кодов (обратно совместимо)
 v13 | 2026-12-17 | U03 | 3.5: pinch:start, view:zoom, view:set, panel:open (обратно совместимо)
 v14 | 2026-12-17 | E11 | 3.4: wires[].currentA, dir, voltageV (обратно совместимо; currentA возвращён после v3)
+v15 | 2026-12-17 | E06 | 3.2: cables[] (концы, изгибы, link жил к клеммам), sync -> wires; 3.5: cable:pick, cable:laid, cable:remove, menu:items, menu:open с part; 3.8: слои кабелей (обратно совместимо)
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -337,3 +363,4 @@ v14 | 2026-12-17 | E11 | 3.4: wires[].currentA, dir, voltageV (обратно с
 0.0 | 2026-12-17 | claude | E10 | из меню: пробой на корпус, обрыв провода и нуля, касание корпуса и провода
 0.0 | 2026-12-17 | claude | U03 | мобильная раскладка с вкладками, масштаб двумя пальцами, «вся схема», крупнее зоны клемм
 0.0 | 2026-12-17 | claude | E11 | токи по проводам в движке; бегущие точки по проводам: скорость = ток, густота и яркость = напряжение, красные при аварии; кнопка «Анимация»; ток в подсказке провода
+0.0 | 2026-12-17 | claude | E06 | кабели вместо проводов: тип и сечение, трасса с изгибами (клики при прокладке, ПКМ «Добавить изгиб»), веер жил на концах, жилы к клеммам по одной и по несколько в один узел, гильза, перетаскивание кабеля/концов/изгибов, обрыв и касание жилы, анимация тока по жилам
