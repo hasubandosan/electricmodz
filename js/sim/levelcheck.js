@@ -8,6 +8,8 @@ export function check(level, state, report) {
     const comp = state.components.find((x) => x.id === p.ref);
     if (comp?.props?.[p.prop] !== p.eq) reasons.push(`PROP:${p.ref}.${p.prop}`);
   }
+  // Уровень засчитывается только при нормальной сети.
+  if ((state.mains?.volts ?? 230) !== 230) reasons.push('MAINS');
   if (state.wires.some((w) => w.section < minSection)) reasons.push('SECTION');
   return { passed: !reasons.length, reasons };
 }

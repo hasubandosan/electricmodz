@@ -525,5 +525,121 @@
     }
    ]
   }
+ },
+ {
+  "id": "lvl5",
+  "title": "Реле напряжения",
+  "goal": "Подключите розетку через реле напряжения. Потом устройте скачок в блоке «Сеть и аварии».",
+  "hint": "Реле нужны и фаза, и ноль на входе. PE идёт от ввода прямо в розетку. Кабель 2.5 мм².",
+  "palette": [
+   "vrelay",
+   "breaker1p",
+   "socket"
+  ],
+  "start": {
+   "components": [
+    {
+     "id": "s",
+     "type": "source",
+     "x": 40,
+     "y": 120,
+     "props": {},
+     "state": {}
+    },
+    {
+     "id": "b",
+     "type": "breaker1p",
+     "x": 200,
+     "y": 100,
+     "props": {
+      "rating": 16,
+      "curve": "B",
+      "poles": 1
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "v",
+     "type": "vrelay",
+     "x": 340,
+     "y": 100,
+     "props": {
+      "umax": 250,
+      "umin": 180
+     },
+     "state": {
+      "closed": true
+     }
+    },
+    {
+     "id": "so",
+     "type": "socket",
+     "x": 500,
+     "y": 120,
+     "props": {
+      "powerW": 2000
+     },
+     "state": {}
+    }
+   ],
+   "wires": [
+    {
+     "id": "w1",
+     "from": {
+      "c": "s",
+      "t": "L"
+     },
+     "to": {
+      "c": "b",
+      "t": "in"
+     },
+     "color": "brown",
+     "section": 2.5
+    }
+   ]
+  },
+  "pass": {
+   "require": [
+    "RELAY_OK"
+   ],
+   "strict": true,
+   "minSection": 2.5
+  },
+  "solution": {
+   "add": [
+    {
+     "a": "b.out",
+     "b": "v.in_l",
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "a": "s.N",
+     "b": "v.in_n",
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "a": "v.out_l",
+     "b": "so.L",
+     "color": "brown",
+     "section": 2.5
+    },
+    {
+     "a": "v.out_n",
+     "b": "so.N",
+     "color": "blue",
+     "section": 2.5
+    },
+    {
+     "a": "s.PE",
+     "b": "so.PE",
+     "color": "yellowgreen",
+     "section": 2.5
+    }
+   ]
+  }
  }
 ]

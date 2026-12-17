@@ -6,13 +6,15 @@ import { shortNodes, shortIssue, loadIssues } from './rules.js';
 import { breakerIssues } from './rules_breaker.js';
 import { peIssues } from './rules_pe.js';
 import { rcdIssues } from './rules_rcd.js';
+import { relays, voltageIssues, mainsOf, NOMINAL } from './rules_voltage.js';
 
 const report = (issues, loads, tripped, wires) => ({
   ok: issues.every((i) => i.severity === 'ok'), issues, tripped, wires,
   loads: summarize(loads),
 });
 
-export function run(state, defs) {
+export function run(input, defs) {
+  const { state, issues: relayIssues, on } = relays(input, defs), k = mainsOf(input) / NOMINAL;
   const g = buildGraph(state, defs), R = computeReach(g);
   const label = (w) => Object.keys(R).find((l) => R[l].wiring.has(key(w.from.c, w.from.t))) ?? null;
   const wires = state.wires.map((w) => ({ id: w.id, label: label(w) }));
@@ -22,9 +24,12 @@ export function run(state, defs) {
       && def.behavior.pairs.some((p) => p.every((t) => hot.has(key(c.id, t))))).map(({ c }) => c.id);
     return report([shortIssue(hot)], [], trip, wires);
   }
-  const loads = loadsOf(g, R);
-  const issues = [...loadIssues(R, loads), ...breakerIssues(g, loads), ...peIssues(g, R), ...rcdIssues(g, R, defs)];
+  // Нагрузка резистивная: ток пропорционален напряжению сети.
+  const loads = loadsOf(g, R).map((l) => ({ ...l, powered: l.powered && k > 0,
+    currentA: l.currentA * k, volts: Math.round(l.volts * k) }));
+  const issues = [...loadIssues(R, loads), ...breakerIssues(g, loads), ...peIssues(g, R), ...rcdIssues(g, R, defs),
+    ...relayIssues, ...voltageIssues(state, defs, loads, on)];
   const tripped = issues.flatMap((i) => (i.code === 'OVERLOAD' || i.code === 'RCD_N_BYPASS' ? [i.refs[0]]
-    : i.code === 'LEAK_TRIP' ? i.refs.slice(0, -1) : []));
+    : i.code === 'RELAY_TRIP' ? [i.refs[0]] : i.code === 'LEAK_TRIP' ? i.refs.slice(0, -1) : []));
   return report(issues, loads, tripped, wires);
 }

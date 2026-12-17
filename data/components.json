@@ -781,5 +781,70 @@
    ]
   },
   "rcd": true
+ },
+ {
+  "id": "vrelay",
+  "label": "Реле напряжения",
+  "role": "relay",
+  "size": [
+   70,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "in_l",
+    "dx": 15,
+    "dy": 0
+   },
+   {
+    "id": "out_l",
+    "dx": 15,
+    "dy": 60
+   },
+   {
+    "id": "in_n",
+    "dx": 55,
+    "dy": 0
+   },
+   {
+    "id": "out_n",
+    "dx": 55,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "contact",
+   "pairs": [
+    [
+     "in_l",
+     "out_l"
+    ],
+    [
+     "in_n",
+     "out_n"
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {
+    "umax": 250,
+    "umin": 180
+   },
+   "state": {
+    "closed": true
+   }
+  },
+  "options": {
+   "umax": [
+    250,
+    260,
+    270
+   ],
+   "umin": [
+    170,
+    180,
+    190
+   ]
+  }
  }
 ]

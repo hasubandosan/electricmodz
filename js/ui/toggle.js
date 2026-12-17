@@ -10,7 +10,7 @@ export default {
       bus.emit('sim:run', {});
     });
     $('#layer-comps').addEventListener('click', (e) => {
-      const g = e.target.closest('.switch, .breaker, .rcd');
+      const g = e.target.closest('.switch, .breaker, .rcd, .relay');
       if (g && !e.target.closest('.term') && state.get().simulating) bus.emit('component:toggle', { id: g.dataset.id });
     });
   },

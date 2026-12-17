@@ -1,7 +1,7 @@
 // Рисует один компонент и его клеммы (DOM-контракт 3.8).
 import { el, termPos } from './svg.js';
 
-const NAME = { source: 'ВВОД', switch: 'ВЫКЛ', lamp: 'ЛАМПА', socket: 'РОЗЕТКА', box: 'КОРОБКА', rcd: 'УЗО' };
+const NAME = { source: 'ВВОД', switch: 'ВЫКЛ', lamp: 'ЛАМПА', socket: 'РОЗЕТКА', box: 'КОРОБКА', rcd: 'УЗО', relay: 'РЕЛЕ U' };
 
 export function drawComp(layer, c, def, flags) {
   const [w, h] = def.size, P = { ...def.defaults?.props, ...c.props };

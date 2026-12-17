@@ -1,7 +1,7 @@
 // Инспектор: параметры выбранного компонента (options) или провода (сечение, цвет).
 const COLORS = { brown: 'коричневый', red: 'красный', black: 'чёрный', blue: 'синий',
   yellowgreen: 'жёлто-зелёный', white: 'белый', orange: 'оранжевый' };
-const NAMES = { rating: 'Номинал, А', curve: 'Характеристика', powerW: 'Мощность, Вт', fault: 'Пробой на корпус' };
+const NAMES = { rating: 'Номинал, А', curve: 'Характеристика', powerW: 'Мощность, Вт', fault: 'Пробой на корпус', umax: 'Отключать выше, В', umin: 'Отключать ниже, В' };
 const make = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
 
 export default {
