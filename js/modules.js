@@ -14,7 +14,7 @@ export default [
 
   'ui/inspector',        // T13
 
-  // 'ui/console',       // T14
+  'ui/console',          // T14
 
   // 'ui/toolbar',       // T15
 

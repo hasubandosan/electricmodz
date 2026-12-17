@@ -172,7 +172,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/palette.js | левая панель компонентов | ready | T11 |
 | js/ui/levels.js | список уровней, цели | ready | T12 |
 | js/ui/inspector.js | правая панель свойств | ready | T13 |
-| js/ui/console.js | консоль отчёта, подсветка | stub | — |
+| js/ui/console.js | консоль отчёта, подсветка | ready | T14 |
 | js/ui/toolbar.js | сброс, «Проверить», режим симуляции | stub | — |
 | js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | stub | — |
 | data/components.json | описание компонентов | ready | T03 |
@@ -202,7 +202,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | T11 | Палитра компонентов | done | claude | js/ui/palette.js, js/modules.js, css/theme.css | T03, T08 |
 | T12 | Панель уровней | done | claude | js/ui/levels.js, js/modules.js, css/theme.css | T05, T02 |
 | T13 | Инспектор (номинал, сечение, цвет) | done | claude | js/ui/inspector.js, js/ui/render.js, js/modules.js, css/scene.css, css/theme.css | T09 |
-| T14 | Консоль отчёта и подсветка | todo | — | js/ui/console.js | T07, T04 |
+| T14 | Консоль отчёта и подсветка | done | claude | js/ui/console.js, js/modules.js, css/theme.css | T07, T04 |
 | T15 | Тулбар и simrun | todo | — | js/ui/toolbar.js, js/ui/simrun.js | T07 |
 | T16 | Переключение выключателей/автоматов в симуляции | todo | — | js/ui/toggle.js | T09, T15 |
 | E01 | УЗО и дифавтоматы | todo | — | data/components.json (+) , js/sim/rules_rcd.js | T07 |
@@ -263,3 +263,4 @@ v6 | 2026-12-17 | C05 | 3.8 SVG-слой: слои, DOM-атрибуты, canvas
 0.0 | 2026-12-17 | claude | T11 | палитра по level.palette, выбор и отмена
 0.0 | 2026-12-17 | claude | T12 | список уровней, цель и подсказка, загрузка старта; сам обрабатывает level:load и reset
 0.0 | 2026-12-17 | claude | T13 | инспектор: номинал, характеристика, мощность, сечение и цвет провода; выбор провода кликом
+0.0 | 2026-12-17 | claude | T14 | итог уровня и объяснения по issues

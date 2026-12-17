@@ -1,0 +1,40 @@
+// Консоль отчёта: итог уровня и объяснения по issues (тексты из data/issues.json).
+import { check } from '../sim/levelcheck.js';
+
+const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+const PROP = { rating: 'номинал, А', curve: 'характеристика', powerW: 'мощность, Вт' };
+
+export default {
+  id: 'console',
+  init({ bus, state, data, $ }) {
+    const box = $('#console');
+    const idle = () => box.replaceChildren(make('p', 'hint', 'Соберите схему и нажмите «Проверить».'));
+    // Невыполненные условия уровня, о которых не скажут сами issues.
+    const need = (level, reason) => {
+      const [kind, arg] = reason.split(':');
+      if (kind === 'SECTION') return `Сечение всех проводов должно быть не меньше ${level.pass.minSection} мм².`;
+      if (kind === 'MISSING') return `Нужный результат не получен: ${data.issues[arg].title}.`;
+      if (kind !== 'PROP') return null;
+      const p = level.pass.props.find((x) => `${x.ref}.${x.prop}` === arg);
+      return `Для элемента ${p.ref} задайте ${PROP[p.prop] ?? p.prop}: ${p.eq}.`;
+    };
+    bus.on('sim:report', ({ report }) => {
+      if (!report) return idle();
+      const s = state.get(), level = data.levels.find((l) => l.id === s.levelId);
+      const { passed, reasons } = check(level, s, report);
+      box.replaceChildren(make('p', passed ? 'verdict ok' : 'verdict error',
+        passed ? '✔ Уровень пройден' : '✖ Уровень не пройден'));
+      for (const r of reasons) {
+        const text = need(level, r);
+        if (text) box.append(make('p', 'need', text));
+      }
+      for (const i of report.issues) {
+        const t = data.issues[i.code], item = make('section', 'issue', '');
+        item.append(make('h3', i.severity, t.title), make('p', '', t.explain));
+        if (i.severity !== 'ok') item.append(make('p', 'hint', `Как исправить: ${t.fix}`));
+        box.append(item);
+      }
+    });
+    idle();
+  },
+};
