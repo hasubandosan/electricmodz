@@ -8,7 +8,7 @@ export default [
 
   'ui/wiring',           // T10
 
-  // 'ui/palette',       // T11
+  'ui/palette',          // T11
 
   // 'ui/levels',        // T12
 

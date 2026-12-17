@@ -22,3 +22,6 @@ button.primary { background: var(--accent); color: #04121c; border-color: var(--
 #console { font-family: ui-monospace, monospace; font-size: 13px; }
 .ok { color: var(--ok); } .warning { color: var(--warn); } .error, .danger { color: var(--bad); }
 #boot-error { position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 8px 12px; border-radius: 6px; background: #3b1215; border: 1px solid var(--bad); }
+#palette, #levels { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.item { text-align: left; }
+.item.active { border-color: var(--accent); background: #173247; }
