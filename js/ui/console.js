@@ -24,7 +24,7 @@ export default {
       const { passed, reasons } = check(level, s, report);
       // Касание — разовая проба, а не проверка уровня.
       const touch = report.issues.some((i) => i.code.startsWith('TOUCH_'));
-      box.replaceChildren(touch ? make('p', 'verdict', 'Проверка касанием') : make('p', passed ? 'verdict ok' : 'verdict error',
+      box.replaceChildren(touch ? make('p', 'verdict', 'Проверка касанием') : level.sandbox ? make('p', 'verdict', 'Песочница: свободная схема') : make('p', passed ? 'verdict ok' : 'verdict error',
         reasons.includes('MAINS') ? '⚡ Аварийный режим сети' : passed ? '✔ Уровень пройден' : '✖ Уровень не пройден'));
       for (const r of touch ? [] : reasons) {
         const text = need(level, r);

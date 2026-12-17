@@ -42,3 +42,4 @@ select { background: #1f2a37; color: var(--text); border: 1px solid var(--line);
 .menu button { text-align: left; border-color: transparent; background: none; padding: 10px 12px; }
 .menu button:hover, .menu button:focus-visible { border-color: var(--accent); }
 button.danger-on { background: #3b1215; border-color: var(--bad); }
+.item.sandbox { border-style: dashed; }

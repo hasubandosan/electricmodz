@@ -13,6 +13,14 @@ const base = (l) => structuredClone({ v: 1, levelId: l.id, simulating: true, ...
 for (const l of levels) {
   l.palette.forEach((t) => assert.ok(ids.has(t), `${l.id}: нет типа ${t}`));
   l.start.components.forEach((c) => assert.ok(ids.has(c.type), `${l.id}: нет типа ${c.type}`));
+  if (l.sandbox) { // песочница: все компоненты в палитре, цели и решения нет, пустая схема не падает
+    assert.deepEqual([...l.palette].sort(), [...ids].sort(), 'в палитре песочницы все компоненты');
+    assert.ok(!l.pass && !l.solution);
+    const e = base(l), r = run(e, defs);
+    assert.deepEqual(check(l, e, r), { passed: false, reasons: [] });
+    console.log('ok  ', l.id, l.title);
+    continue;
+  }
   l.pass.require.forEach((c) => assert.ok(texts[c], `${l.id}: нет кода ${c}`));
   const s0 = base(l);
   assert.equal(check(l, s0, run(s0, defs)).passed, false, `${l.id}: старт не должен проходить`);

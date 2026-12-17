@@ -1,5 +1,6 @@
 // Проверка прохождения уровня (контракт 3.7). Чистая функция.
 export function check(level, state, report) {
+  if (level.sandbox) return { passed: false, reasons: [] }; // песочница: без условий и оценки
   const { require = [], strict = true, props = [], minSection = 0 } = level.pass;
   const have = report.issues.map((i) => i.code), reasons = [];
   for (const c of require) if (!have.includes(c)) reasons.push(`MISSING:${c}`);

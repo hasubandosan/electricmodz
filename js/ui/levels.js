@@ -14,8 +14,9 @@ export default {
     const box = $('#levels');
     const goal = make('p', 'goal', ''), hint = make('details', 'hint', ''), tip = make('div', '', '');
     hint.append(make('summary', '', 'Подсказка'), tip);
-    const buttons = data.levels.map((l, i) => {
-      const b = make('button', 'item', `${i + 1}. ${l.title}`);
+    let n = 0;
+    const buttons = data.levels.map((l) => {
+      const b = make('button', l.sandbox ? 'item sandbox' : 'item', l.sandbox ? l.title : `${++n}. ${l.title}`);
       b.type = 'button';
       b.addEventListener('click', () => bus.emit('level:load', { levelId: l.id }));
       return b;
