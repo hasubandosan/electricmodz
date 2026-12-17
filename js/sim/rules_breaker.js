@@ -1,8 +1,8 @@
 // Правила: автомат против кабеля и перегрузка (по каждому полюсу отдельно).
 import { bfs, key } from './graph.js';
 import { issue } from './severity.js';
+import { MAX_BREAKER as MAX } from './ampacity.js';
 
-const MAX = { 1.5: 10, 2.5: 16, 4: 25, 6: 32 }; // макс. номинал автомата по сечению
 
 export function breakerIssues(g, loads) {
   const out = [], srcs = new Set(Object.values(g.sources).flat());

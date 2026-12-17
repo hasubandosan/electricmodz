@@ -1,6 +1,7 @@
 // Перерисовка схемы при state:changed; подсветка по sim:report (контракт 3.8).
 import { el, termPos, wirePath } from './svg.js';
 import { drawComp } from './render_comp.js';
+import { share } from '../sim/ampacity.js';
 
 const WIDTH = { 1.5: 2, 2.5: 3, 4: 4, 6: 5 };
 
@@ -29,7 +30,7 @@ export default {
         const style = `stroke:var(--w-${w.color});stroke-width:${WIDTH[w.section] ?? 2}`;
         el('path', { class: `wire${w.broken ? ' broken' : ''}${bad.has(w.id) ? ' bad' : ''}${w.id === sel ? ' selected' : ''}`, d, style, 'data-id': w.id }, lw);
         const hit = el('path', { class: 'hit', d, 'data-id': w.id }, lw);
-        el('title', {}, hit).textContent = `${w.color}, ${w.section} мм²${w.broken ? ', обрыв' : ''}${amps.get(w.id) ? `, ${amps.get(w.id)} А` : ''}`;
+        el('title', {}, hit).textContent = `${w.color}, ${w.section} мм²${w.broken ? ', обрыв' : ''}${amps.get(w.id) ? `, ${amps.get(w.id)} А (${share(w.section, amps.get(w.id))}%)` : ''}`;
         if (w.broken) {
           const m = hit.getPointAtLength(hit.getTotalLength() / 2);
           el('text', { class: 'cut', x: m.x, y: m.y, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, lw).textContent = '✕';

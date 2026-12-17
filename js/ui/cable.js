@@ -2,6 +2,7 @@
 import { el, termPos } from './svg.js';
 import { corePath, tipOf, sheathPath, sheathWidth, coreWidth } from './cable_geo.js';
 import { CORE_COLOR } from '../core/cables.js';
+import { share } from '../sim/ampacity.js';
 
 export default {
   id: 'cable',
@@ -36,7 +37,7 @@ export default {
             const p = tipOf(k, end, core), to = k.link[`${end}.${core}`], A = amps.get(`${k.id}.${core}`);
             const tip = el('circle', { class: 'ctip', cx: p.x, cy: p.y, r: 6, style: `fill:var(--w-${CORE_COLOR[core] ?? 'brown'})`,
               'data-part': 'tip', 'data-end': end, 'data-core': core }, g);
-            el('title', {}, tip).textContent = `${core}: ${to ? `${to.c}.${to.t}` : 'свободна'}${A ? `, ${A} А` : ''}`;
+            el('title', {}, tip).textContent = `${core}: ${to ? `${to.c}.${to.t}` : 'свободна'}${A ? `, ${A} А (${share(k.section, A)}%)` : ''}`;
           }
         }
       }

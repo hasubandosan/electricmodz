@@ -51,4 +51,6 @@ export default [
   'ui/flow',             // E11
 
   'ui/appliance',        // S02
+
+  'ui/calc',             // S03
 ];
