@@ -9,6 +9,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 async function start() {
   const bus = createBus(), data = await loadData();
   const ctx = { bus, state: createStore(bus), data, $ };
+  window.__ctx = ctx; // отладка из консоли
   const loops = [];
   for (const id of modules) {
     const mod = (await import(`./${id}.js`)).default;
