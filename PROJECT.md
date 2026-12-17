@@ -30,6 +30,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 // data = { components, levels, issues }  (загруженные JSON)
 // $ = (sel, root?) -> Element
 ```
+Модули подключаются в `js/modules.js`: одна строка на модуль, строки разделены пустой; задача раскомментирует свою строку (путь от `js/`, без `.js`).
 Исключение: `core/*` импортируются всеми, `main.js` подключает модули.
 
 ### 3.2 CircuitState (сериализуемый JSON, версия `v`)
@@ -108,6 +109,22 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 7. **PE:** клемма PE розетки без метки PE → `NO_EARTH`; метки L/N на PE-узле → `PE_MIXED`.
 8. Результат собирается в `report` (3.4). Без DOM, без побочных эффектов, без `Date`/`Math.random`.
 
+### 3.7 Level (`data/levels.json` — массив)
+```json
+{ "id": "lvl1", "title": "...", "goal": "...", "hint": "...",
+  "palette": ["switch1", "lamp"],
+  "start": { "components": [], "wires": [] },
+  "pass": { "require": ["LAMP_OK"], "strict": true,
+            "props": [{"ref": "b", "prop": "rating", "eq": 16}], "minSection": 2.5 },
+  "solution": { "add": [{"a": "j.a2", "b": "sw.a", "color": "brown", "section": 1.5}],
+                "edit": [{"wire": "w1", "section": 2.5}] } }
+```
+- `palette`: типы, которые можно добавлять. `start`: стартовая схема (без `v`).
+- `check(level, state, report) -> {passed, reasons[]}` (`js/sim/levelcheck.js`, чистая).
+- `require`: коды issues, которые обязаны быть. `strict`: других кодов быть не должно.
+- `props`, `minSection`: доп. условия. `reasons`: `MISSING:<код>`, `UNEXPECTED:<код>`, `PROP:<ref>.<prop>`, `SECTION`.
+- `solution` нужен тестам и подсказке «показать ответ».
+
 ## 4. Карта модулей
 | файл | ответственность | статус | владелец |
 |---|---|---|---|
@@ -144,6 +161,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 |---|---|---|---|---|---|
 | C01 | Расширение контракта 3.3 (role, size, earth, groups, defaults, options) | done | claude | PROJECT.md | — |
 | C02 | Контракт run(state, defs) (3.4, 3.6) | done | claude | PROJECT.md | C01 |
+| C03 | Контракт 3.7: формат Level, реестр модулей | done | claude | PROJECT.md | C02 |
 | T01 | EventBus, store, loader | done | claude | js/core/* | — |
 | T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
 | T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
@@ -188,6 +206,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 v1 | 2026-12-17 | init | первичные контракты 3.1–3.6
 v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, options (необязательные)
 v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (только label)
+v4 | 2026-12-17 | C03 | 3.7 формат Level; 3.1 реестр js/modules.js
 
 ## 9. Журнал изменений
 версия | дата | агент | задача | что сделано
@@ -200,3 +219,4 @@ v3 | 2026-12-17 | C02 | 3.4/3.6: run(state, defs); wires[].currentA убран (
 0.0 | 2026-12-17 | claude | C02 | контракт движка: run(state, defs)
 0.0 | 2026-12-17 | claude | T06 | граф клемм, BFS, метки L/N/PE (state/wiring/direct)
 0.0 | 2026-12-17 | claude | T07 | движок run(state, defs), правила, 11 тестов
+0.0 | 2026-12-17 | claude | C03 | контракт: формат уровня и реестр модулей
