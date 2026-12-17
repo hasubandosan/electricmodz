@@ -49,4 +49,6 @@ export default [
   'ui/cable_menu',       // E06
 
   'ui/flow',             // E11
+
+  'ui/appliance',        // S02
 ];

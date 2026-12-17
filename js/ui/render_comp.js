@@ -17,7 +17,8 @@ export function drawComp(layer, c, def, flags) {
     el('text', { class: klass, x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle' }, g).textContent = s;
   };
   const box = def.role === 'box';
-  text('label', w / 2, box ? -9 : h / 2 - 7, def.role === 'breaker' ? `${def.rcd ? 'Д ' : ''}${P.rating}A ${P.curve}` : def.short ?? NAME[def.role] ?? def.label);
+  const ap = def.appliances?.find((a) => a.id === P.appliance && a.powerW === P.powerW); // прибор подписывает деталь
+  text('label', w / 2, box ? -9 : h / 2 - 7, def.role === 'breaker' ? `${def.rcd ? 'Д ' : ''}${P.rating}A ${P.curve}` : ap?.short ?? def.short ?? NAME[def.role] ?? def.label);
   const closed = c.state?.closed ?? def.defaults?.state?.closed;
   if (closed !== undefined) text(`state ${closed ? 'closed' : 'open'}`, w / 2, h / 2 + 8, flags.trip ? 'СРАБОТАЛ' : def.behavior.kind === 'changeover' ? `поз. ${closed ? 2 : 1}` : closed ? 'вкл' : 'выкл');
   else if (P.powerW) text('state', w / 2, h / 2 + 8, P.fault ? '⚠ пробой' : `${P.powerW} Вт`);

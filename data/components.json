@@ -108,13 +108,49 @@
   },
   "options": {
    "powerW": [
-    100
+    10,
+    40,
+    60,
+    100,
+    150
    ],
    "fault": [
     false,
     true
    ]
-  }
+  },
+  "appliances": [
+   {
+    "id": "led",
+    "label": "LED-лампа",
+    "short": "LED",
+    "powerW": 10
+   },
+   {
+    "id": "lamp40",
+    "label": "Лампа накаливания 40 Вт",
+    "short": "ЛАМПА",
+    "powerW": 40
+   },
+   {
+    "id": "lamp60",
+    "label": "Лампа накаливания 60 Вт",
+    "short": "ЛАМПА",
+    "powerW": 60
+   },
+   {
+    "id": "lamp100",
+    "label": "Лампа накаливания 100 Вт",
+    "short": "ЛАМПА",
+    "powerW": 100
+   },
+   {
+    "id": "lamp150",
+    "label": "Лампа накаливания 150 Вт",
+    "short": "ЛАМПА",
+    "powerW": 150
+   }
+  ]
  },
  {
   "id": "socket",
@@ -160,14 +196,92 @@
   },
   "options": {
    "powerW": [
+    120,
+    150,
+    400,
+    900,
+    1200,
+    1600,
+    1800,
     2000,
-    2200
+    2200,
+    2400,
+    3000,
+    3500
    ],
    "fault": [
     false,
     true
    ]
-  }
+  },
+  "appliances": [
+   {
+    "id": "tv",
+    "label": "Телевизор",
+    "short": "ТВ",
+    "powerW": 120
+   },
+   {
+    "id": "fridge",
+    "label": "Холодильник",
+    "short": "Холод.",
+    "powerW": 150
+   },
+   {
+    "id": "pc",
+    "label": "Компьютер",
+    "short": "ПК",
+    "powerW": 400
+   },
+   {
+    "id": "toaster",
+    "label": "Тостер",
+    "short": "Тостер",
+    "powerW": 900
+   },
+   {
+    "id": "micro",
+    "label": "Микроволновка",
+    "short": "СВЧ",
+    "powerW": 1200
+   },
+   {
+    "id": "vacuum",
+    "label": "Пылесос",
+    "short": "Пылесос",
+    "powerW": 1600
+   },
+   {
+    "id": "hair",
+    "label": "Фен",
+    "short": "Фен",
+    "powerW": 1800
+   },
+   {
+    "id": "heater",
+    "label": "Обогреватель",
+    "short": "Обогрев.",
+    "powerW": 2000
+   },
+   {
+    "id": "kettle",
+    "label": "Электрочайник",
+    "short": "Чайник",
+    "powerW": 2200
+   },
+   {
+    "id": "washer",
+    "label": "Стиральная машина",
+    "short": "Стирал.",
+    "powerW": 2200
+   },
+   {
+    "id": "iron",
+    "label": "Утюг",
+    "short": "Утюг",
+    "powerW": 2400
+   }
+  ]
  },
  {
   "id": "jbox",
@@ -604,13 +718,40 @@
    "powerW": [
     3000,
     6000,
-    9000
+    9000,
+    11000
    ],
    "fault": [
     false,
     true
    ]
-  }
+  },
+  "appliances": [
+   {
+    "id": "machine",
+    "label": "Станок",
+    "short": "Станок",
+    "powerW": 3000
+   },
+   {
+    "id": "boiler3",
+    "label": "Водонагреватель",
+    "short": "Бойлер",
+    "powerW": 6000
+   },
+   {
+    "id": "stove",
+    "label": "Электроплита",
+    "short": "Плита",
+    "powerW": 9000
+   },
+   {
+    "id": "ev",
+    "label": "Зарядка электромобиля",
+    "short": "EV",
+    "powerW": 11000
+   }
+  ]
  },
  {
   "id": "heater2ph",
@@ -658,13 +799,41 @@
   "options": {
    "powerW": [
     2000,
-    4000
+    3000,
+    4000,
+    6000
    ],
    "fault": [
     false,
     true
    ]
-  }
+  },
+  "appliances": [
+   {
+    "id": "tena",
+    "label": "ТЭН",
+    "short": "ТЭН",
+    "powerW": 2000
+   },
+   {
+    "id": "boiler2",
+    "label": "Бойлер",
+    "short": "Бойлер",
+    "powerW": 3000
+   },
+   {
+    "id": "heater4",
+    "label": "Нагреватель",
+    "short": "Нагрев.",
+    "powerW": 4000
+   },
+   {
+    "id": "heater6",
+    "label": "Электрокотёл",
+    "short": "Котёл",
+    "powerW": 6000
+   }
+  ]
  },
  {
   "id": "rcd2p",
