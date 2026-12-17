@@ -23,7 +23,7 @@ export default {
       const s = state.get(), level = data.levels.find((l) => l.id === s.levelId);
       const { passed, reasons } = check(level, s, report);
       box.replaceChildren(make('p', passed ? 'verdict ok' : 'verdict error',
-        passed ? '✔ Уровень пройден' : '✖ Уровень не пройден'));
+        reasons.includes('MAINS') ? '⚡ Аварийный режим сети' : passed ? '✔ Уровень пройден' : '✖ Уровень не пройден'));
       for (const r of reasons) {
         const text = need(level, r);
         if (text) box.append(make('p', 'need', text));

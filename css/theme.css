@@ -35,3 +35,4 @@ select { background: #1f2a37; color: var(--text); border: 1px solid var(--line);
 .issue h3 { font-size: 13px; margin: 0; }
 .issue p { margin: 4px 0; }
 .item.passed::after { content: ' ✔'; color: var(--ok); }
+#mains { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }

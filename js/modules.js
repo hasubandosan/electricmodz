@@ -23,4 +23,6 @@ export default [
   'ui/toggle',           // T16
 
   'ui/drag',             // F02
+
+  'ui/mains',            // E09
 ];
