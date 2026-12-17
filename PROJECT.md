@@ -130,7 +130,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/console.js | консоль отчёта, подсветка | stub | — |
 | js/ui/toolbar.js | сброс, «Проверить», режим симуляции | stub | — |
 | js/ui/simrun.js | связка `sim:run` → engine → `sim:report` | stub | — |
-| data/components.json | описание компонентов | stub | — |
+| data/components.json | описание компонентов | ready | T03 |
 | data/levels.json | 3 уровня MVP | stub | — |
 | data/issues.json | тексты ошибок | stub | — |
 
@@ -140,7 +140,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | C01 | Расширение контракта 3.3 (role, size, earth, groups, defaults, options) | done | claude | PROJECT.md | — |
 | T01 | EventBus, store, loader | done | claude | js/core/* | — |
 | T02 | Каркас страницы и тема | todo | — | index.html, css/theme.css, js/main.js | T01 |
-| T03 | components.json (все компоненты MVP) | todo | — | data/components.json | — |
+| T03 | components.json (все компоненты MVP) | done | claude | data/components.json | C01 |
 | T04 | issues.json (тексты ошибок) | todo | — | data/issues.json | — |
 | T05 | levels.json (3 уровня) | todo | — | data/levels.json | T03 |
 | T06 | graph.js + labels.js | todo | — | js/sim/graph.js, js/sim/labels.js | T01 |
@@ -186,3 +186,4 @@ v2 | 2026-12-17 | C01 | 3.3: поля role, size, earth, groups, defaults, optio
 0.0 | 2026-12-17 | claude | init | создан PROJECT.md: архитектура, контракты, доска T01–T16, E01–E05
 0.0 | 2026-12-17 | claude | C01 | контракт 3.3 v2, обратно совместимо
 0.0 | 2026-12-17 | claude | T01 | EventBus, store с migrate(v), loader
+0.0 | 2026-12-17 | claude | T03 | 7 компонентов MVP в data/components.json

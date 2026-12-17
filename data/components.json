@@ -1,0 +1,376 @@
+[
+ {
+  "id": "source",
+  "label": "Источник питания (вводной щиток)",
+  "role": "source",
+  "size": [
+   100,
+   70
+  ],
+  "terminals": [
+   {
+    "id": "L",
+    "dx": 100,
+    "dy": 15
+   },
+   {
+    "id": "N",
+    "dx": 100,
+    "dy": 35
+   },
+   {
+    "id": "PE",
+    "dx": 100,
+    "dy": 55
+   }
+  ],
+  "behavior": {
+   "kind": "source"
+  }
+ },
+ {
+  "id": "switch1",
+  "label": "Выключатель 1-клавишный",
+  "role": "switch",
+  "size": [
+   60,
+   40
+  ],
+  "terminals": [
+   {
+    "id": "a",
+    "dx": 0,
+    "dy": 20
+   },
+   {
+    "id": "b",
+    "dx": 60,
+    "dy": 20
+   }
+  ],
+  "behavior": {
+   "kind": "contact",
+   "pairs": [
+    [
+     "a",
+     "b"
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {},
+   "state": {
+    "closed": false
+   }
+  }
+ },
+ {
+  "id": "lamp",
+  "label": "Патрон с лампой",
+  "role": "lamp",
+  "size": [
+   60,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "a",
+    "dx": 0,
+    "dy": 20
+   },
+   {
+    "id": "b",
+    "dx": 0,
+    "dy": 40
+   },
+   {
+    "id": "pe",
+    "dx": 30,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "load",
+   "pairs": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "earth": "pe"
+  },
+  "defaults": {
+   "props": {
+    "powerW": 100
+   },
+   "state": {}
+  },
+  "options": {
+   "powerW": [
+    100
+   ]
+  }
+ },
+ {
+  "id": "socket",
+  "label": "Розетка с заземлением",
+  "role": "socket",
+  "size": [
+   70,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "L",
+    "dx": 0,
+    "dy": 15
+   },
+   {
+    "id": "N",
+    "dx": 0,
+    "dy": 30
+   },
+   {
+    "id": "PE",
+    "dx": 0,
+    "dy": 45
+   }
+  ],
+  "behavior": {
+   "kind": "load",
+   "pairs": [
+    [
+     "L",
+     "N"
+    ]
+   ],
+   "earth": "PE"
+  },
+  "defaults": {
+   "props": {
+    "powerW": 2000
+   },
+   "state": {}
+  },
+  "options": {
+   "powerW": [
+    2000,
+    2200
+   ]
+  }
+ },
+ {
+  "id": "jbox",
+  "label": "Распределительная коробка",
+  "role": "box",
+  "size": [
+   100,
+   80
+  ],
+  "terminals": [
+   {
+    "id": "a1",
+    "dx": 12,
+    "dy": 15
+   },
+   {
+    "id": "a2",
+    "dx": 37,
+    "dy": 15
+   },
+   {
+    "id": "a3",
+    "dx": 62,
+    "dy": 15
+   },
+   {
+    "id": "a4",
+    "dx": 87,
+    "dy": 15
+   },
+   {
+    "id": "b1",
+    "dx": 12,
+    "dy": 40
+   },
+   {
+    "id": "b2",
+    "dx": 37,
+    "dy": 40
+   },
+   {
+    "id": "b3",
+    "dx": 62,
+    "dy": 40
+   },
+   {
+    "id": "b4",
+    "dx": 87,
+    "dy": 40
+   },
+   {
+    "id": "c1",
+    "dx": 12,
+    "dy": 65
+   },
+   {
+    "id": "c2",
+    "dx": 37,
+    "dy": 65
+   },
+   {
+    "id": "c3",
+    "dx": 62,
+    "dy": 65
+   },
+   {
+    "id": "c4",
+    "dx": 87,
+    "dy": 65
+   }
+  ],
+  "behavior": {
+   "kind": "bus",
+   "groups": [
+    [
+     "a1",
+     "a2",
+     "a3",
+     "a4"
+    ],
+    [
+     "b1",
+     "b2",
+     "b3",
+     "b4"
+    ],
+    [
+     "c1",
+     "c2",
+     "c3",
+     "c4"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "breaker1p",
+  "label": "Автомат 1P",
+  "role": "breaker",
+  "size": [
+   40,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "in",
+    "dx": 20,
+    "dy": 0
+   },
+   {
+    "id": "out",
+    "dx": 20,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "contact",
+   "pairs": [
+    [
+     "in",
+     "out"
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {
+    "rating": 16,
+    "curve": "B",
+    "poles": 1
+   },
+   "state": {
+    "closed": true
+   }
+  },
+  "options": {
+   "rating": [
+    6,
+    10,
+    16,
+    25,
+    32
+   ],
+   "curve": [
+    "B",
+    "C"
+   ]
+  }
+ },
+ {
+  "id": "breaker2p",
+  "label": "Автомат 2P",
+  "role": "breaker",
+  "size": [
+   70,
+   60
+  ],
+  "terminals": [
+   {
+    "id": "in_l",
+    "dx": 15,
+    "dy": 0
+   },
+   {
+    "id": "out_l",
+    "dx": 15,
+    "dy": 60
+   },
+   {
+    "id": "in_n",
+    "dx": 55,
+    "dy": 0
+   },
+   {
+    "id": "out_n",
+    "dx": 55,
+    "dy": 60
+   }
+  ],
+  "behavior": {
+   "kind": "contact",
+   "pairs": [
+    [
+     "in_l",
+     "out_l"
+    ],
+    [
+     "in_n",
+     "out_n"
+    ]
+   ]
+  },
+  "defaults": {
+   "props": {
+    "rating": 16,
+    "curve": "B",
+    "poles": 2
+   },
+   "state": {
+    "closed": true
+   }
+  },
+  "options": {
+   "rating": [
+    6,
+    10,
+    16,
+    25,
+    32
+   ],
+   "curve": [
+    "B",
+    "C"
+   ]
+  }
+ }
+]
