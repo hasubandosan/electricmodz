@@ -1,9 +1,7 @@
-// Прокладка кабеля (E06): выбрали тип → клики ставят точки трассы (изгибы) → двойной клик или Enter завершает.
-// Двойной клик без точек бросает прямой кабель. Esc отменяет.
+// Прокладка кабеля (E06): тип → клики ставят точки трассы (изгибы) → двойной клик или Enter завершает; Esc отменяет.
 import { el } from './svg.js';
 import { TYPES, addCable } from '../core/cables.js';
-
-const snap = (v) => Math.round(v / 12) * 12;
+import { snap, toWorld } from './pointer.js';
 
 export default {
   id: 'cable_lay',
@@ -17,10 +15,6 @@ export default {
       return b;
     });
     $('#cables').append(...buttons);
-    const world = (e) => {
-      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('#viewport').getScreenCTM().inverse());
-      return { x: snap(p.x), y: snap(p.y) };
-    };
     const preview = (cur) => {
       const g = $('#layer-cable-ui');
       g.replaceChildren();
@@ -50,7 +44,7 @@ export default {
       pts.push(p);
       preview();
     });
-    svg.addEventListener('pointermove', (e) => { if (type && pts.length) preview(world(e)); });
+    svg.addEventListener('pointermove', (e) => { const p = type && pts.length && toWorld($('#viewport'), e); if (p) preview({ x: snap(p.x), y: snap(p.y) }); });
     svg.addEventListener('dblclick', (e) => { if (type && e.target === svg) finish(); });
     document.addEventListener('keydown', (e) => {
       if (!type) return;

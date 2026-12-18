@@ -1,11 +1,7 @@
 // Уровни: список, цель, подсказка, сохранение прогресса; reset возвращает стартовую схему.
 import { check } from '../sim/levelcheck.js';
+import { read, write, forget } from './progress.js';
 
-const KEY = 'electricmodz.v1';
-const read = () => {
-  try { return { levels: {}, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { levels: {} }; }
-};
-const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* без сохранения */ } };
 const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 
 export default {
@@ -54,9 +50,7 @@ export default {
     });
     bus.on('reset', () => {
       const { levelId } = state.get();
-      delete saved.levels[levelId]?.components;
-      delete saved.levels[levelId]?.wires;
-      delete saved.levels[levelId]?.cables;
+      forget(saved, levelId);
       bus.emit('level:load', { levelId });
     });
     const last = data.levels.some((l) => l.id === saved.last) ? saved.last : data.levels[0].id;

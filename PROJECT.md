@@ -21,6 +21,7 @@
 - Выдача только unified diff (`a/`, `b/`, контекст ≥3 строк). Патчи: `*.patch` в `.gitignore`.
 - `done` только после чек-листа (раздел 7).
 - Модуль ≤ ~60 строк, одна ответственность. Модули не импортируют друг друга: только EventBus и `ctx.state`.
+- Хелпер (не модуль): файл без `export default`, не в `js/modules.js`; пишет «(не модуль)» в первой строке. Модуль может импортировать хелпер, но не другой модуль.
 
 ## 3. Контракты
 
@@ -220,15 +221,21 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | js/ui/render.js | отрисовка компонентов и проводов | ready | T09 |
 | js/ui/render_comp.js | отрисовка одного компонента и клемм | ready | T09 |
 | css/scene.css | стили схемы | ready | T09 |
-| js/ui/wiring.js | режим «Одиночная жила»: прокладка с изгибами, удаление провода и изгиба | ready | W01 |
+| js/ui/wiring.js | режим «Одиночная жила»: кнопка, прокладка с изгибами, превью | ready | R01 |
+| js/ui/wire_make.js | создание жилы: начало прокладки, id, цвет по метке (не модуль) | ready | R01 |
+| js/ui/wire_remove.js | wire:remove: удаление жилы и её изгиба | ready | R01 |
+| js/ui/pointer.js | snap к сетке 12 и экранные → мировые координаты (не модуль) | ready | R01 |
 | js/ui/wire_bend.js | перетаскивание и добавление изгибов жилы | ready | W01 |
 | js/ui/wire_geo.js | путь жилы с изгибами (не модуль) | ready | W01 |
 | tests/wires.test.mjs | тесты геометрии жил | ready | W01 |
-| js/ui/gestures.js | колёсико, меню, двойной клик/тап, режим удаления | ready | U02 |
+| js/ui/gestures.js | колёсико, меню, двойной клик/тап, режим удаления | ready | R01 |
+| js/ui/hit_target.js | что под указателем: провод, изгиб, кабель, компонент (не модуль) | ready | R01 |
 | js/ui/erase.js | кнопка и режим «Удаление» | ready | U02 |
-| js/ui/menu.js | меню элемента, удаление компонента | ready | U02 |
+| js/ui/menu.js | окно меню элемента, удаление компонента | ready | R01 |
+| js/ui/menu_items.js | пункты меню компонента, провода, кабеля (не модуль) | ready | R01 |
 | js/ui/palette.js | левая панель компонентов | ready | T11 |
-| js/ui/levels.js | список уровней, цели | ready | T12 |
+| js/ui/levels.js | список уровней, цели | ready | R01 |
+| js/ui/progress.js | прогресс в localStorage: чтение, запись, сброс схемы уровня (не модуль) | ready | R01 |
 | js/ui/inspector.js | правая панель свойств | ready | T13 |
 | js/ui/console.js | консоль отчёта, подсветка | ready | T14 |
 | js/ui/toolbar.js | сброс, «Проверить» | ready | T15 |
@@ -247,8 +254,9 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | tests/din.test.mjs | тесты рейки: размер, посадка, нахлёст, mountedOn, движок | ready | E04 |
 | js/ui/cable_geo.js | геометрия: оболочка, веер жил, путь жилы (не модуль) | ready | E06 |
 | js/ui/cable.js | отрисовка кабелей и ручек | ready | E06 |
-| js/ui/cable_lay.js | кнопки типов, прокладка кликами, изгибы | ready | E06 |
-| js/ui/cable_drag.js | перетаскивание кабеля, концов, изгибов, жил к клеммам | ready | E06 |
+| js/ui/cable_lay.js | кнопки типов, прокладка кликами, изгибы | ready | R01 |
+| js/ui/cable_drag.js | перетаскивание кабеля, концов, изгибов, жил к клеммам | ready | R01 |
+| js/ui/cable_move.js | ближайшая клемма и сдвиг части кабеля (не модуль) | ready | R01 |
 | js/ui/cable_menu.js | ПКМ-меню кабеля, cable:remove | ready | E06 |
 | tests/cables.test.mjs | тесты кабелей: жилы → провода, гильза, изгибы, геометрия | ready | E06 |
 | js/ui/flow.js | анимация тока: скорость = ток, густота = напряжение | ready | E11 |
@@ -303,10 +311,7 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | F01 | Подписи в распредкоробке не налезают | done | claude | js/ui/render_comp.js | T16 |
 | F02 | Перетаскивание компонентов | done | claude | js/ui/drag.js, js/modules.js, css/scene.css | T16 |
 | F03 | Сохранение прогресса (localStorage) | done | claude | js/ui/levels.js, css/theme.css | T16 |
-| F04 | Цвет нового провода по потенциалу | done | claude | js/ui/wiring.js | режим «Одиночная жила»: прокладка с изгибами, удаление провода и изгиба | ready | W01 |
-| js/ui/wire_bend.js | перетаскивание и добавление изгибов жилы | ready | W01 |
-| js/ui/wire_geo.js | путь жилы с изгибами (не модуль) | ready | W01 |
-| tests/wires.test.mjs | тесты геометрии жил | ready | W01 |
+| F04 | Цвет нового провода по потенциалу | done | claude | js/ui/wiring.js | T16 |
 | E01 | УЗО и дифавтоматы | done | claude | js/sim/rules_rcd.js, js/sim/*, data/*, js/ui/*, tests/rcd.test.mjs | T07 |
 | E02 | Реле напряжения | done | claude | js/sim/*, data/*, js/ui/*, tests/voltage.test.mjs | T07 |
 | E03 | Проходные и перекрёстные выключатели | done | claude | js/sim/*, data/*, js/ui/render_comp.js, tests/multiway.test.mjs | T07 |
@@ -328,12 +333,12 @@ export default { id: 'name', init(ctx), update?(ctx, dt) }
 | F05 | Текст LAMP_OK подходит и для схем без выключателя | done | claude | data/issues.json | E05 |
 | E12 | Шины N и PE для щитка, уровни 8–9 с ними | done | claude | data/{components,levels,levels_panel}.json | E05 |
 | F06 | Уровни 10–11 засчитываются только с кабелем | done | claude | js/sim/levelcheck.js, js/ui/console.js, data/levels_3ph.json, tests/levels.test.mjs | E08 |
+| R01 | Разделить модули длиннее 60 строк: wiring, menu, cable_drag, cable_lay, gestures, levels | done | claude | js/ui/{wiring,menu,cable_drag,cable_lay,gestures,levels}.js, js/ui/{wire_make,wire_remove,pointer,menu_items,hit_target,progress,cable_move}.js, js/modules.js | W01, E06 |
 
 ### 5.1 Открытые задачи (брать отсюда, сверху вниз)
 | ID | что сделать | готово, когда | файлы | кто может |
 |---|---|---|---|---|
 | Q01 | Пройти уровни 8–12 мышью и с телефона | найденные баги записаны новыми задачами | только PROJECT.md | человек |
-| R01 | Разделить модули длиннее 60 строк: wiring, menu, cable_drag, cable_lay, gestures, levels | поведение не изменилось, все тесты и проверка в браузере проходят | js/ui/*, js/modules.js | ИИ, разраб |
 | R02 | Браузерный smoke-тест: уровни открываются и проходятся, консоль без ошибок (Python + Playwright, только для тестов) | один файл, одна команда запуска, описана здесь | tests/ui_smoke.py | ИИ, разраб |
 | X01 | Экспертная проверка текстов, уровней и таблицы токов по ПУЭ / IEC 60364 | замечания оформлены задачами с указанием пункта нормы | data/*, js/sim/ampacity.js | электрик |
 | B01 | Лишние срабатывания автоматов при КЗ на ветках с общей шиной | есть тест, воспроизводящий случай, и он проходит | js/sim/rules.js, tests/engine.test.mjs | ИИ, разраб |
@@ -443,3 +448,4 @@ v21 | 2026-12-17 | F06 | 3.7: pass.cableOnly, reason CABLE (обратно со�
 0.0 | 2026-12-17 | claude | E12 | компоненты «Шина N» и «Шина PE» (6 клемм, bus), они в уровнях 8–9 и в песочнице
 0.0 | 2026-12-17 | claude | F06 | на уровнях 10–11 одиночные жилы не засчитываются
 0.0 | 2026-12-17 | claude | D01 | PROJECT.md сверен с кодом: правила под патчи, карта файлов, ограничения; открытые задачи в 5.1; добавлен README.md
+0.0 | 2026-12-18 | claude | R01 | шесть модулей длиннее 60 строк разделены: хелперы pointer, wire_make, menu_items, cable_move, progress, hit_target и модуль wire_remove; поведение не менялось; починена строка F04 в доске и убран мусор от W01

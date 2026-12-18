@@ -55,4 +55,6 @@ export default [
   'ui/calc',             // S03
 
   'ui/wire_bend',        // W01
+
+  'ui/wire_remove',      // R01
 ];
