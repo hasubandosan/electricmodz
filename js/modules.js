@@ -57,4 +57,6 @@ export default [
   'ui/wire_bend',        // W01
 
   'ui/wire_remove',      // R01
+
+  'ui/wire_move',        // W02
 ];

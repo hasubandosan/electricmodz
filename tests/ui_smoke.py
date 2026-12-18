@@ -8,7 +8,7 @@
   1. страница грузится, в консоли браузера нет ошибок;
   2. каждый уровень открывается; на старте не пройден; после решения из data/*.json проходит;
   3. песочница открывается без оценки;
-  4. мышью: уровень 1 собирается режимом «Одиночная жила», меню по ПКМ, кабель, отмена;
+  4. мышью: уровень 1 собирается режимом «Одиночная жила», меню по ПКМ, перенос конца жилы, кабель, отмена;
   5. телефонный экран с касанием: страница и уровни открываются.
 Код выхода 0 = всё прошло, 1 = есть провал, 2 = нет Playwright.
 """
@@ -116,6 +116,34 @@ def mouse_check(page):
     check('удаление провода из меню', len(page.evaluate('window.__ctx.state.get().wires')) == n - 1)
     page.keyboard.press('Control+z')
     check('Ctrl+Z возвращает провод', len(page.evaluate('window.__ctx.state.get().wires')) == n)
+    # перенос конца жилы (W02): выбрать жилу, потянуть кольцо на другую клемму, отмена одним шагом
+    w0 = page.evaluate('window.__ctx.state.get().wires[0]')
+    page.mouse.click(*page.evaluate(ON_PATH, [f'path.hit[data-id="{w0["id"]}"]', 0.5]))
+    check('выбранная жила показывает кольца на концах', page.locator('#layer-wire-ui .wend').count() == 2)
+    target = page.evaluate("""(w) => { const busy = [w.from, w.to].map((e) => e.c + '.' + e.t);
+      const t = [...document.querySelectorAll('#layer-comps .term')].find((e) => !busy.includes(e.dataset.c + '.' + e.dataset.t));
+      return [t.dataset.c, t.dataset.t]; }""", w0)
+    ring = page.locator('#layer-wire-ui .wend[data-end="to"]').bounding_box()
+    rx, ry = ring['x'] + ring['width'] / 2, ring['y'] + ring['height'] / 2
+    page.mouse.move(rx, ry)
+    page.mouse.down()
+    tx, ty = page.evaluate(CENTER, target)
+    page.mouse.move(tx, ty, steps=8)
+    check('при переносе подсвечена клемма и виден пунктир', page.locator('#layer-wire-ui .term-hot').count() == 1 and page.locator('#layer-wire-ui .preview').count() == 1)
+    page.mouse.up()
+    now = page.evaluate('(id) => window.__ctx.state.get().wires.find((w) => w.id === id)', w0['id'])
+    check('конец жилы перенесён на другую клемму', now['to'] == {'c': target[0], 't': target[1]} and now['from'] == w0['from'], str(now['to']))
+    check('жила: изгибы и цвет остались', now['color'] == w0['color'] and now.get('pts') == w0.get('pts'))
+    page.keyboard.press('Control+z')
+    back = page.evaluate('(id) => window.__ctx.state.get().wires.find((w) => w.id === id)', w0['id'])
+    check('Ctrl+Z возвращает конец жилы одним шагом', back['to'] == w0['to'] and back['from'] == w0['from'], str(back['to']))
+    page.mouse.click(*page.evaluate(ON_PATH, [f'path.hit[data-id="{w0["id"]}"]', 0.5]))  # после отмены выбор сбрасывается
+    ring = page.locator('#layer-wire-ui .wend[data-end="to"]').bounding_box()
+    page.mouse.move(ring['x'] + ring['width'] / 2, ring['y'] + ring['height'] / 2)
+    page.mouse.down()
+    page.mouse.move(*page.evaluate(CENTER, [w0['from']['c'], w0['from']['t']]), steps=6)  # на клемму другого конца нельзя
+    page.mouse.up()
+    check('на клемму второго конца перенос не идёт', page.evaluate('(id) => window.__ctx.state.get().wires.find((w) => w.id === id)', w0['id'])['to'] == w0['to'])
     # кабель: прокладка кликами и перетаскивание одним шагом отмены
     page.locator('#cables button').nth(2).click()
     f = page.locator('#field').bounding_box()
