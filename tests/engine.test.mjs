@@ -63,3 +63,44 @@ t('перегрузка автомата 6 А', () => {
 t('severity совпадает с issues.json', () => {
   for (const [code, v] of Object.entries(texts)) assert.equal(SEV[code], v.severity, code);
 });
+
+// B01: при КЗ срабатывают только автоматы на пути тока, а не соседние ветки с общей шиной.
+// Шина L: j.a1..a4, шина N: j.b1..b4. Ветка X: автомат x → лампа lx; main = вводной автомат перед шиной.
+const bus = ({ main = false, shortA = false, shortB = false, bOff = false, mainOff = false } = {}) => st(
+  [comp('s', 'source'), comp('j', 'jbox'), comp('lA', 'lamp'), comp('lB', 'lamp'),
+    ...(main ? [comp('m', 'breaker1p', { rating: 25, curve: 'B', poles: 1 }, { closed: !mainOff })] : []),
+    comp('A', 'breaker1p', { rating: 10, curve: 'B', poles: 1 }, { closed: true }),
+    comp('B', 'breaker1p', { rating: 10, curve: 'B', poles: 1 }, { closed: !bOff })],
+  [...(main ? [W('s.L', 'm.in'), W('m.out', 'j.a1')] : [W('s.L', 'j.a1')]), W('s.N', 'j.b1'),
+    W('j.a2', 'A.in'), W('A.out', 'lA.a'), W('lA.b', 'j.b2'),
+    W('j.a3', 'B.in'), W('B.out', 'lB.a'), W('lB.b', 'j.b3'),
+    ...(shortA ? [W('A.out', 'j.b4')] : []), ...(shortB ? [W('B.out', 'j.b4')] : [])]);
+const trip = (s) => [...run(s, defs).tripped].sort();
+
+t('B01: КЗ в ветке A не отключает исправную ветку B на общей шине', () => {
+  assert.deepEqual(codes(bus({ shortA: true })), ['SHORT_CIRCUIT']);
+  assert.deepEqual(trip(bus({ shortA: true })), ['A']);
+  assert.deepEqual(trip(bus({ shortB: true })), ['B']);
+});
+t('B01: вводной автомат на пути тока срабатывает вместе с автоматом ветки, соседняя ветка нет', () => {
+  assert.deepEqual(trip(bus({ main: true, shortA: true })), ['A', 'm']);
+});
+t('B01: два КЗ в разных ветках: срабатывают оба автомата веток', () => {
+  assert.deepEqual(trip(bus({ shortA: true, shortB: true })), ['A', 'B']);
+});
+t('B01: уже выключенный автомат не срабатывает', () => {
+  assert.deepEqual(trip(bus({ shortA: true, bOff: true })), ['A']);
+  assert.deepEqual(trip(bus({ main: true, shortA: true, mainOff: true })), []);
+});
+t('B01: КЗ без единого автомата на пути: срабатывающих нет', () => {
+  const s = st([comp('s', 'source'), comp('j', 'jbox')], [W('s.L', 'j.a1'), W('s.N', 'j.b1'), W('j.a2', 'j.b2')]);
+  assert.deepEqual(codes(s), ['SHORT_CIRCUIT']); assert.deepEqual(trip(s), []);
+});
+t('B01: двухполюсный автомат срабатывает при КЗ за ним, соседний нет', () => {
+  const s = st(
+    [comp('s', 'source'), comp('p', 'breaker2p', { rating: 16, curve: 'B', poles: 2 }, { closed: true }),
+      comp('q', 'breaker2p', { rating: 16, curve: 'B', poles: 2 }, { closed: true }), comp('j', 'jbox'), comp('k', 'jbox')],
+    [W('s.L', 'j.a1'), W('s.N', 'j.b1'), W('j.a2', 'p.in_l'), W('j.b2', 'p.in_n'), W('j.a3', 'q.in_l'), W('j.b3', 'q.in_n'),
+      W('p.out_l', 'k.a1'), W('p.out_n', 'k.b1'), W('k.a2', 'k.b2')]);
+  assert.deepEqual(codes(s), ['SHORT_CIRCUIT']); assert.deepEqual(trip(s), ['p']);
+});

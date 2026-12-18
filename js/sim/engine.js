@@ -3,6 +3,7 @@ import { buildGraph, key } from './graph.js';
 import { computeReach } from './labels.js';
 import { loadsOf, summarize } from './loads.js';
 import { shortNodes, shortIssue, loadIssues } from './rules.js';
+import { faultBreakers } from './shortpath.js';
 import { breakerIssues } from './rules_breaker.js';
 import { peIssues } from './rules_pe.js';
 import { rcdIssues } from './rules_rcd.js';
@@ -23,8 +24,8 @@ export function run(input, defs, { touch } = {}) {
   const wires = state.wires.map((w) => ({ id: w.id, label: label(w) }));
   const hot = shortNodes(R);
   if (hot.size) {
-    const trip = g.comps.filter(({ c, def }) => def.role === 'breaker'
-      && def.behavior.pairs.some((p) => p.every((t) => hot.has(key(c.id, t))))).map(({ c }) => c.id);
+    const path = faultBreakers(g, R); // только автоматы на пути тока, не соседние ветки шины
+    const trip = g.comps.filter(({ c, def }) => def.role === 'breaker' && path.has(c.id)).map(({ c }) => c.id);
     return report([shortIssue(hot)], [], trip, wires);
   }
   // Нагрузка резистивная: ток пропорционален напряжению сети.
